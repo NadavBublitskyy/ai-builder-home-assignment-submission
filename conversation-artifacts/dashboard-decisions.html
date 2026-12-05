@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard decisions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE first person, interview answers: one sentence, then the because
+   IDEA a timetable of decisions: numbered stops in the order they were made
+   COLOUR white / black, signal red for dropped and the rail; night #0e0e0e
+   TYPE Archivo expanded 800 for titles + Archivo for text
+   LAYOUT one reading column: title, 30-second answer, numbered questions that open */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mut:light-dark(#666,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--red:light-dark(#e4002b,#ff4d63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif}
+.band{padding:28px max(4vw,16px);max-width:820px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,40px);font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;border-top:6px solid var(--ink);padding-top:14px}
+.pitch{border:2px solid var(--ink);padding:14px 16px;margin:18px 0 0}
+.lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.pitch p{margin:4px 0 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 6px;color:var(--mut);font-size:14px}
+.bar button{font:inherit;font-size:14px;min-height:36px;padding:0 14px;border:1.5px solid var(--ink);border-radius:18px;background:none;color:var(--ink);cursor:pointer}
+ol{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--ink)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:baseline;padding:12px 0;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";position:absolute;left:-27px;top:17px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+details[open] summary::before{background:var(--red);border-color:var(--red)}
+summary::after{content:"+";font-weight:700;color:var(--mut)}
+details[open] summary::after{content:"−"}
+summary:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.n{font-weight:800;font-stretch:112%;color:var(--mut)}
+.q{font-weight:700;font-size:18px;line-height:1.3}
+.t{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+.a{padding:0 0 16px 40px}
+.a>b{display:block}
+ul{margin:8px 0 0;padding-left:18px}
+li{margin:3px 0}
+.why{color:var(--mut)}
+.drop{margin:10px 0 0;font-size:14px}
+.drop>b{color:var(--red);font-weight:700;margin-right:6px}
+s{text-decoration-color:var(--red)}
+.chain{display:flex;flex-wrap:wrap;gap:4px 0;margin:10px 0 0;font-size:14px}
+.chain div{position:relative;padding:2px 30px 2px 0}
+.chain div:not(:last-child)::after{content:"→";color:var(--mut);position:absolute;right:10px;top:2px}
+.chain i{display:block;font-style:normal;font-size:12px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:10px}
+td{border-bottom:1px solid var(--line);padding:6px 10px 6px 0;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--mut);padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+.d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.dg{background:#1f9d55}.da{background:#e0a100}.dr{background:var(--red)}.db{background:#2f6fe0}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:2px}
+.open{border-top:3px solid var(--ink);margin-top:24px;padding-top:10px;font-size:14px}
+@media(max-width:600px){.a{padding-left:0}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Why I built the dashboard this way</h1>
+  <div class="pitch">
+    <div class="lbl">The 30-second answer</div>
+    <p>I started from the two people who open it. The account manager needs to see in a minute <b>which brand needs action today</b>. The brand needs to see <b>whether it gets new customers at the price it agreed, and how much money is left</b>. So the main number is cost per new customer (CPA, cost per acquisition) against the brand's own target. Every other metric explains why that number moved. Each number is shown over the time it takes to become true: <b>results over 7 days, money every day</b>.</p>
+  </div>
+
+  <div class="bar"><span>The questions I expect, in the order I decided them. Try to answer, then open.</span><button id="all" aria-pressed="false">Open all</button></div>
+
+  <ol>
+    <li><details><summary><span class="n">01</span><span class="q">How did you approach the assignment?<span class="t">The user and the brief</span></span></summary><div class="a">
+      <b>From the brief's one-minute test: someone opening it in the morning must see how each brand is doing and what needs attention today.</b>
+      <ul>
+        <li>Two users, two questions. The agency asks "who needs me today?" The brand asks "am I getting what I pay for?"</li>
+        <li>So the admin view opens on one table, a row per brand, with details only on click.</li>
+        <li>"Deterministic, from the Excel only" meant I show no number I'd have to guess.</li>
+      </ul></div></details></li>
+
+    <li><details><summary><span class="n">02</span><span class="q">How did you handle messy or missing data?<span class="t">Data rules</span></span></summary><div class="a">
+      <b>Every number has one source, and missing stays missing.</b>
+      <ul>
+        <li>A week's daily rows win once every day is filled, and every calculated column is recomputed, so two people always get the same number.</li>
+        <li>A missing week shown as 0 looks like a real disaster. A gap is honest.</li>
+        <li>No daily report means the account manager chose not to use one. They can still add daily rows later, even for past weeks.</li>
+      </ul></div></details></li>
+
+    <li><details><summary><span class="n">03</span><span class="q">How does data get into the dashboard?<span class="t">Data entry</span></span></summary><div class="a">
+      <b>Every brand can be filled daily and weekly, for any week. The account manager types only what no feed can give. Everything else is calculated.</b>
+      <table>
+        <tr><th>Stored table</th><th>What is typed, and when</th></tr>
+        <tr><td>daily_performance</td><td>Date, campaign and the 7 results <span class="why">Any day since the account started, so a weekly-only brand can add past days and keep going daily. Normally pulled from Meta Ads Manager and the store.</span></td></tr>
+        <tr><td>weekly_manual</td><td>The 7 results for a whole week <span class="why">Any week. It counts only while the week's daily rows are incomplete.</span></td></tr>
+        <tr><td>weekly_inputs</td><td>Top-up, our costs, note <span class="why">Every brand, every week, in one card. No feed has payments, our costs or notes.</span></td></tr>
+        <tr><td>brands</td><td>Target CPA, fee %, contacts, notes <span class="why">Once, when the account starts.</span></td></tr>
+      </table>
+      <ul>
+                <li>Fee, profit and balance are never typed. Fee = spend × fee %, and a change moves the balance of that week and every later one.</li>
+        <li>Every field is required. An empty field is never saved as 0.</li>
+        <li>Fewer typed fields mean fewer places to make a mistake, and nothing typed can contradict a calculation.</li>
+      </ul>
+      <p class="drop"><b>Dropped</b><s>Daily entry only for brands that already had it, typing the whole weekly sheet, splitting a week into days</s> <span class="why">The first locks a brand out of better data. The second types numbers that already exist. The third invents data.</span></p>
+    </div></details></li>
+
+    <li><details><summary><span class="n">04</span><span class="q">What if a week has both a daily and a weekly report?<span class="t">Conflicts</span></span></summary><div class="a">
+      <b>One order, stated on the dashboard: daily rows once every day of the week is filled, otherwise the weekly report, otherwise the daily rows so far, marked incomplete.</b>
+      <table>
+        <tr><th>Week has</th><th>What the dashboard shows</th></tr>
+        <tr><td>All 7 days of daily rows</td><td>The sum of the days <span class="why">The weekly report is kept but not shown. In the current week, every day so far counts as all.</span></td></tr>
+        <tr><td>Some days + a weekly report</td><td>The weekly report <span class="why">The daily rows wait, and take over when the last day is added.</span></td></tr>
+        <tr><td>Some days, no weekly report</td><td>The days so far, marked incomplete <span class="why">Never filled in or set to 0.</span></td></tr>
+      </table>
+      <ul>
+        <li>Daily rows come straight from Meta and the store. A week typed from them can only add copy mistakes. The file shows it twice: Nordwell Week 44 was typed twice with different orders, and Week 47 left out a Sunday ($921.82 of spend).</li>
+        <li>Each form says what a save will do. A weekly report for a week whose days are all filled gets a warning, and its button reads "Save anyway".</li>
+        <li>With this rule the recomputed balance matches every balance in the sheet.</li>
+      </ul>
+      <p class="drop"><b>Dropped</b><s>Daily rows win as soon as one day exists</s> <span class="why">A half-filled week would replace a full weekly report with less data.</span></p>
+    </div></details></li>
+
+    <li><details><summary><span class="n">05</span><span class="q">Why is CPA (cost per acquisition) your main metric?<span class="t">The one number</span></span></summary><div class="a">
+      <b>The brand's goal is new customers at a set price, and the target CPA is that price. So the score is CPA (new customers) ÷ target, where 1.0× means on target.</b>
+      <ul>
+        <li>Dividing by the target puts brands with different targets in one table.</li>
+        <li>New customers, not all orders: the brand pays us to grow, not to sell again to its own buyers.</li>
+        <li>It always sits next to spend. Our fee is a % of spend, so more spend earns us more even when results get worse.</li>
+      </ul></div></details></li>
+
+    <li><details><summary><span class="n">06</span><span class="q">Why those other metrics?<span class="t">The chain from ad to money</span></span></summary><div class="a">
+      <b>Each one explains why CPA moved. If CPA rises, the dashboard shows where the chain broke.</b>
+      <div class="chain">
+        <div>CPM (cost per mille)<i>auction price per 1,000 views</i></div><div>CTR (click-through rate)<i>the ad</i></div><div>Conversion rate<i>the site</i></div><div>New-customer share<i>who buys</i></div><div>AOV (average order value), ROAS (return on ad spend)<i>order value</i></div><div>Runway, budget<i>money left</i></div>
+      </div>
+      <p class="drop"><b>Dropped</b><s>Frequency, reach, hook rate, break-even ROAS, LTV (lifetime value), MER (marketing efficiency ratio)</s> <span class="why">Not in the file. I won't show a number I'd have to guess.</span></p>
+    </div></details></li>
+
+    <li><details><summary><span class="n">07</span><span class="q">Why those four groups?<span class="t">Categories</span></span></summary><div class="a">
+      <b>They follow one ad dollar: seen, clicked, bought, at what cost, and what money is left. When CPA moves, read down the groups until one changed.</b>
+      <table>
+        <tr><th>Group</th><th>Question it answers</th></tr>
+        <tr><td>Delivery</td><td>What does it cost to be seen and clicked? <span class="why">CPM, CTR. The auction and the ad.</span></td></tr>
+        <tr><td>Conversion</td><td>Do clicks become buyers? <span class="why">Conversion rate, new-customer share, Meta purchases ÷ store orders. The site and the offer.</span></td></tr>
+        <tr><td>Efficiency</td><td>What does a customer cost, and what comes back? <span class="why">CPA, all-in CPA (spend + fee), ROAS, AOV, campaign CPA. The verdict.</span></td></tr>
+        <tr><td>Money</td><td>What came in, what went out, what's left? <span class="why">Runway, budget statement, agency margin. The prepaid budget.</span></td></tr>
+      </table>
+      <ul><li>Same groups, same order in both views, so there is one layout to learn. The brand just sees fewer cards.</li></ul>
+      <p class="drop"><b>Dropped</b><s>Grouping by time window or by audience</s> <span class="why">The same metric would jump between sections.</span></p>
+    </div></details></li>
+
+    <li><details><summary><span class="n">08</span><span class="q">Why a different time frame for each?<span class="t">Time frames</span></span></summary><div class="a">
+      <b>Each number is shown over the time it takes to become true. Judge results over a week, watch money every day.</b>
+      <table>
+        <tr><td>Rolling 7 days</td><td>CPA, ROAS, CTR, CPM <span class="why">Meta credits a sale up to 7 days after the click, so yesterday isn't final. It still updates every morning and covers every weekday.</span></td></tr>
+        <tr><td>Today</td><td>Balance, runway <span class="why">Money doesn't wait for attribution. An empty balance stops the ads today.</span></td></tr>
+        <tr><td>4 weeks</td><td>New-customer share, AOV <span class="why">They move slowly, so one week is noise.</span></td></tr>
+        <tr><td>28 days</td><td>Campaign CPA <span class="why">One campaign gets too few customers a week to judge. The last 7 days are an early warning.</span></td></tr>
+        <tr><td>Full weeks</td><td>Agency margin, budget statement <span class="why">Top-ups, costs and fee are only recorded per week.</span></td></tr>
+      </table>
+      <ul><li>Hover any point to see its own day as a blue dot. Where a week only has a weekly report, the point is that week.</li></ul>
+      <p class="drop"><b>Dropped</b><s>Daily CPA or ROAS as a verdict</s> <span class="why">It swings 50%+ from late attribution alone.</span></p>
+    </div></details></li>
+
+    <li><details><summary><span class="n">09</span><span class="q">Why go down to campaign level?<span class="t">Campaigns</span></span></summary><div class="a">
+      <b>Budget is moved, paused and scaled per campaign, so that's where the decision is made.</b>
+      <ul><li>A brand average hides problems. Nordwell is on target overall (0.76×), while its Video campaign costs about 2× the target.</li></ul>
+    </div></details></li>
+
+    <li><details><summary><span class="n">10</span><span class="q">What does the brand see, and what not?<span class="t">Brand view</span></span></summary><div class="a">
+      <b>Its results against its own target and where its money went. Not how we diagnose, not our margin, not other brands.</b>
+      <ul>
+        <li>Admin only: CPC (cost per click), conversion rate, the tracking check, CPA on all orders and our margin. They're for finding causes, or they're our business.</li>
+        <li>A negative balance stays visible. Hiding it would mislead, and showing it doesn't say we spend on credit.</li>
+        <li>No hint that a brand lacks daily data. Its charts just say "Weekly".</li>
+      </ul>
+      <p class="drop"><b>Dropped</b><s>Benchmarks against other brands, a copy of the spreadsheet</s> <span class="why">Each brand sees only its own data, and the view stays minimal.</span></p>
+    </div></details></li>
+
+    <li><details><summary><span class="n">11</span><span class="q">When is a brand green, amber, red or blue?<span class="t">Rules</span></span></summary><div class="a">
+      <b>Three things turn a brand red: money running out, CPA over target, or us losing money on it. Red means act today, amber means watch, blue means room to grow.</b>
+      <table>
+        <tr><th>Signal</th><th><i class="d dg"></i>Green</th><th><i class="d da"></i>Amber</th><th><i class="d dr"></i>Red</th></tr>
+        <tr><td>Runway<span class="t">today</span></td><td>14+ days</td><td>under 14 days</td><td>under 7 days, or balance ≤ 0</td></tr>
+        <tr><td>CPA vs target<span class="t">last 7 days</span></td><td>1.0× or less</td><td>above 1.0×</td><td>above 1.2×</td></tr>
+        <tr><td>Agency margin<span class="t">last full week</span></td><td>25%+</td><td>under 25%</td><td>below 0%</td></tr>
+        <tr><td>Campaign CPA<span class="t">Nordwell, Lumera</span></td><td>—</td><td>last 7 days above 1.2×</td><td>28 days above 1.2×</td></tr>
+      </table>
+      <ul>
+        <li><i class="d db"></i><b>Blue, room to scale:</b> CPA at 0.8× target or better, and runway green.</li>
+        <li>1.0× is the target itself. The extra 0.2× before red absorbs normal week-to-week noise.</li>
+        <li>7 days is one weekly cycle: enough time to ask for a top-up before the ads stop.</li>
+        <li>ROAS has no colour. The file has no ROAS target or product margin to judge it against.</li>
+        <li>The headline counts brands with at least one red. "Needs attention" lists red, then amber, then blue.</li>
+        <li>The rules are fixed, so the same data always gives the same alert. Peak &amp; Pine is judged on its last full week, because it has no days.</li>
+      </ul>
+      <p class="drop"><b>Dropped</b><s>Threshold sliders, comments driving alerts</s> <span class="why">Free text can't become a rule without guessing. Comments stay as admin-only context on the charts.</span></p>
+    </div></details></li>
+
+    <li><details><summary><span class="n">12</span><span class="q">What backs these metrics and their order?<span class="t">Sources</span></span></summary><div class="a">
+      <b>Standard Meta Ads practice for what to measure, and one design rule for the order: the most important number goes first.</b>
+      <table>
+        <tr><th>Decision</th><th>Source</th></tr>
+        <tr><td>CPA first</td><td><a href="https://www.flighted.co/blog/the-most-important-meta-ads-metrics-to-track">Flighted</a>, <a href="https://karolakarlson.com/facebook-ad-metrics/">Karola Karlson</a> <span class="why">Pick CPA over ROAS when there's a fixed target cost per customer. CPA is the top metric to measure.</span></td></tr>
+        <tr><td>New customers only</td><td><a href="https://mediaboostr.com/guides/ecommerce-kpis">Mediaboostr</a>, <a href="https://www.admetrics.io/post/mer-vs-roas">Admetrics</a> <span class="why">When growth depends on new customers, count only first orders. Returning buyers make efficiency look better.</span></td></tr>
+        <tr><td>CPM, CTR, CPC as explanations</td><td><a href="https://karolakarlson.com/facebook-ad-metrics/">Karola Karlson</a>, <a href="https://www.flighted.co/blog/the-most-important-meta-ads-metrics-to-track">Flighted</a> <span class="why">They aren't goals. Read together they show where it broke, e.g. high CTR with low conversion points to the site.</span></td></tr>
+        <tr><td>Four groups</td><td><a href="https://www.flighted.co/blog/the-most-important-meta-ads-metrics-to-track">Flighted</a> <span class="why">Groups Meta metrics into delivery, engagement and profitability.</span></td></tr>
+        <tr><td>7 days, weekly verdict</td><td><a href="https://www.facebook.com/business/help/460276478298895">Meta: attribution</a>, <a href="https://www.facebook.com/business/help/112167992830700">Meta: learning phase</a>, <a href="https://roaspig.com/blog/meta-ads-metrics-track-daily-vs-weekly/">ROASPIG</a> <span class="why">7-day click is Meta's default window. Ad sets learn on about 50 results a week. Daily ROAS is noise.</span></td></tr>
+        <tr><td>Tracking check</td><td><a href="https://anytrack.io/blog/meta-ads-fewer-purchases-than-shopify">AnyTrack</a> <span class="why">Meta purchases and store orders never match exactly; a sudden gap means tracking broke.</span></td></tr>
+        <tr><td>CPA next to spend</td><td><a href="https://teamai.com/insights/digital-marketing-agency-pricing/">Growth Loops</a> <span class="why">A %-of-spend fee pays the agency more as spend rises, whatever the results.</span></td></tr>
+        <tr><td>Order on screen</td><td><a href="https://www.perceptualedge.com/articles/Whitepapers/Formatting_and_Layout_Matter.pdf">Stephen Few</a> <span class="why">Put the most important information in the upper left. So status and CPA first, explanations after.</span></td></tr>
+      </table>
+    </div></details></li>
+  </ol>
+
+  <p class="open"><b>Still open:</b> <span class="why">is the target CPA spend only, or spend + fee? With the fee, Nordwell moves from 0.76× to 0.88× and loses "room to scale".</span></p>
+</div>
+<script>
+const all=document.getElementById('all'),ds=[...document.querySelectorAll('details')];
+const sync=()=>{const o=ds.every(d=>d.open);all.textContent=o?'Close all':'Open all';all.setAttribute('aria-pressed',o)};
+all.onclick=()=>{const o=!ds.every(d=>d.open);ds.forEach(d=>d.open=o);sync()};
+ds.forEach(d=>d.addEventListener('toggle',sync));
+</script>
+</body>
+</html>

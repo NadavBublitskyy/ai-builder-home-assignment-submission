@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Ads Dashboard Sketch</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm, minimal reporting sketch
+   IDEA a printed weekly ad report, reduced to one card per metric
+   PICTURE the admin status matrix; on the brand side, the metric cards themselves
+   COLOUR white, ink #101418, yellow #ffd84a for the one key slab, red/amber/green only for status
+   TYPE Manrope throughout
+   LAYOUT view switch on top, matrix then four category bands of cards; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--sl:light-dark(#5a6470,#9aa6b2);--ln:light-dark(#e4e7eb,#2a3038);--pn:light-dark(#f5f6f8,#171c22);--yel:#ffd84a;--red:light-dark(#c9372c,#ff6b5f);--amb:light-dark(#b07800,#f0b429);--grn:light-dark(#23845a,#4cc38a);--blu:light-dark(#2563c9,#6ea0ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--ln);padding:18px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.08;letter-spacing:-.02em;margin:28px 0 4px;font-weight:800}
+h3{font-size:19px;margin:30px 0 2px;font-weight:800}
+.sl{color:var(--sl)}
+.small{font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg button{font:600 15px Manrope,sans-serif;padding:0 14px;min-height:42px;border:0;border-right:1px solid var(--ln);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,tr:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--ln)}
+th{font-size:13px;color:var(--sl);font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mx tbody tr{cursor:pointer}
+.mx td b{font-size:18px;white-space:nowrap}
+.mx td span{display:block;font-size:13px;color:var(--sl)}
+.mx tr.on th{box-shadow:inset 4px 0 0 var(--ink)}
+.r{background:color-mix(in srgb,var(--red) 13%,var(--bg))}
+.a{background:color-mix(in srgb,var(--amb) 15%,var(--bg))}
+.g{background:color-mix(in srgb,var(--grn) 10%,var(--bg))}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.r{color:var(--red)}.chip.a{color:var(--amb)}.chip.g{color:var(--grn)}.chip.b{color:var(--blu);background:color-mix(in srgb,var(--blu) 12%,var(--bg))}
+.chip.adm{color:var(--sl);border:1px solid var(--ln)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:880px){.top{grid-template-columns:minmax(0,1fr)}}
+ol.q{list-style:none;padding:0;margin:6px 0 0}
+ol.q li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}
+ol.q i{width:10px;height:10px;border-radius:50%;margin-top:7px}
+i.r{background:var(--red)}i.a{background:var(--amb)}i.b{background:var(--blu)}
+.brandbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:34px;padding:14px 16px;background:var(--pn);border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:12px}
+.card{border:1px solid var(--ln);border-radius:10px;padding:14px 14px 8px;display:flex;flex-direction:column}
+.card.wide{grid-column:1/-1}
+.ct{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.ct b{font-size:15px}
+.per{font-size:12px;color:var(--sl);white-space:nowrap}
+.val{font-size:28px;font-weight:800;line-height:1.15;margin-top:4px;white-space:nowrap}
+.val.bad{color:var(--red)}.val.ok{color:var(--grn)}
+.sub{font-size:13px;color:var(--sl);min-height:20px}
+.fig{position:relative;height:150px;margin-top:6px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:11px Manrope,sans-serif;fill:var(--sl);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.key{display:inline-block;padding:2px 10px;background:var(--yel);color:#101418;border-radius:6px;font-weight:800}
+.bars .row{display:grid;grid-template-columns:minmax(10em,1.2fr) minmax(0,2fr) 5.6em 5.6em;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.track{position:relative;height:12px;background:var(--pn);border-radius:3px}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+@media(max-width:600px){.bars .row{grid-template-columns:minmax(0,1fr) 4.8em 4.8em}.track{grid-column:1/-1;order:5}table{font-size:13px}th,td{padding:7px 5px}.val{font-size:24px}}
+footer{margin:40px 0 24px;font-size:13px;color:var(--sl)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Meta Ads reporting</h1><div class="seg" id="view" role="group" aria-label="View"></div></div></header>
+<main class="wrap" id="app"></main>
+<footer class="wrap">Sketch built on the assignment's sample workbook. Data through Wed 2 Dec 2026. Each metric uses its own window: rolling 7 days for efficiency, rolling 4 weeks for slow-moving shares, full weeks for money.</footer>
+<script type="application/json" id="data">{"asOf":"2026-12-02","brands":[{"name":"Nordwell","vertical":"Supplements","live":"2026-09-07","target":45,"feeP":0.15,"am":"Maya","weeks":[{"w":37,"start":"2026-09-07","days":7,"top":25000,"bal":23273.59,"spend":1501.23,"impr":61010,"clicks":1289,"metaP":28,"orders":27,"newC":21,"rev":1720.3,"fee":225.18,"costs":391,"profit":-165.82},{"w":38,"start":"2026-09-14","days":7,"top":0,"bal":19844.4,"spend":2981.9,"impr":121170,"clicks":2607,"metaP":92,"orders":82,"newC":65,"rev":5068.04,"fee":447.29,"costs":370,"profit":77.29},{"w":39,"start":"2026-09-21","days":7,"top":0,"bal":12826.35,"spend":6102.65,"impr":254026,"clicks":5217,"metaP":277,"orders":249,"newC":194,"rev":15180.46,"fee":915.4,"costs":369,"profit":546.4},{"w":40,"start":"2026-09-28","days":7,"top":25000,"bal":31058.42,"spend":5885.16,"impr":242785,"clicks":5297,"metaP":280,"orders":243,"newC":195,"rev":15593.92,"fee":882.77,"costs":360,"profit":522.77},{"w":41,"start":"2026-10-05","days":7,"top":0,"bal":24093.85,"spend":6056.15,"impr":244420,"clicks":5055,"metaP":275,"orders":240,"newC":190,"rev":14775.83,"fee":908.42,"costs":367,"profit":541.42},{"w":42,"start":"2026-10-12","days":7,"top":0,"bal":17214.51,"spend":5982.03,"impr":249953,"clicks":5363,"metaP":245,"orders":220,"newC":174,"rev":13471.82,"fee":897.3,"costs":363,"profit":534.3},{"w":43,"start":"2026-10-19","days":7,"top":25000,"bal":35519.68,"spend":5821.59,"impr":242395,"clicks":5097,"metaP":275,"orders":241,"newC":188,"rev":15114.07,"fee":873.24,"costs":349,"profit":524.24},{"w":44,"start":"2026-10-26","days":7,"top":0,"bal":28653.5,"spend":5970.59,"impr":247329,"clicks":5267,"metaP":262,"orders":233,"newC":189,"rev":14328.1,"fee":895.59,"costs":322,"profit":573.59},{"w":45,"start":"2026-11-02","days":7,"top":0,"bal":21730.82,"spend":6019.73,"impr":251004,"clicks":5274,"metaP":260,"orders":234,"newC":187,"rev":14846.49,"fee":902.96,"costs":310,"profit":592.96},{"w":46,"start":"2026-11-09","days":7,"top":25000,"bal":39780.74,"spend":6043.54,"impr":249643,"clicks":5213,"metaP":265,"orders":240,"newC":196,"rev":14938.42,"fee":906.53,"costs":345,"profit":561.53},{"w":47,"start":"2026-11-16","days":7,"top":0,"bal":32746.03,"spend":5195.32,"impr":211484,"clicks":4585,"metaP":237,"orders":211,"newC":167,"rev":13616.53,"fee":779.3,"costs":386,"profit":393.3},{"w":48,"start":"2026-11-23","days":7,"top":0,"bal":26026.86,"spend":5842.76,"impr":243741,"clicks":5286,"metaP":239,"orders":216,"newC":170,"rev":13657.26,"fee":876.41,"costs":337,"profit":539.41},{"w":49,"start":"2026-11-30","days":3,"top":0,"bal":23168.28,"spend":2485.72,"impr":100296,"clicks":2077,"metaP":113,"orders":103,"newC":80,"rev":6601.39,"fee":372.86,"costs":394,"profit":-21.14}],"daily":{"campaigns":["Prospecting | UGC","Prospecting | Video","Retargeting | 30d"],"rows":[["2026-10-26",0,481.32,16789,238,20,17,15,1174.52],["2026-10-26",1,246.46,11101,346,4,3,3,174.07],["2026-10-26",2,134.64,4219,79,7,7,4,542.45],["2026-10-27",0,485.35,20695,308,27,27,23,1509.86],["2026-10-27",1,243.83,13496,437,3,3,3,166.04],["2026-10-27",2,124.47,3563,71,8,7,4,459.49],["2026-10-28",0,502.89,17244,247,31,30,25,1855.04],["2026-10-28",1,249.29,14232,422,2,2,2,125.8],["2026-10-28",2,136.99,4150,76,7,7,4,465.29],["2026-10-29",0,470.64,19129,309,34,28,24,1772.77],["2026-10-29",1,231.03,12033,337,4,3,3,174.82],["2026-10-29",2,133.76,3957,77,8,7,4,453.81],["2026-10-30",0,462.63,16786,228,24,22,19,1207.1],["2026-10-30",1,265.89,14773,474,3,3,3,168.58],["2026-10-30",2,132.72,4221,92,11,9,5,609.72],["2026-10-31",0,435.01,18277,254,27,25,22,1441.24],["2026-10-31",1,267.79,14172,476,2,2,2,123.47],["2026-10-31",2,127.57,3702,80,8,7,4,446.6],["2026-11-01",0,452.09,17640,254,28,24,21,1422.66],["2026-11-01",1,263.19,13809,396,4,4,4,228.55],["2026-11-01",2,123.03,3341,66,8,7,4,481.37],["2026-11-02",0,419.91,15246,228,25,21,19,1432.92],["2026-11-02",1,246.83,12520,390,2,2,2,122.3],["2026-11-02",2,123.43,3729,70,8,7,4,486.67],["2026-11-03",0,519.59,21191,267,36,31,26,1882.82],["2026-11-03",1,283.96,16235,473,4,4,4,241.5],["2026-11-03",2,116.39,3487,64,10,10,5,707.26],["2026-11-04",0,515.12,19373,268,20,20,17,1297.4],["2026-11-04",1,246.08,13309,408,4,3,3,171.66],["2026-11-04",2,102.81,2990,63,6,5,3,334.18],["2026-11-05",0,514.31,20724,294,20,20,17,1094.73],["2026-11-05",1,292.93,16264,418,4,4,4,236.15],["2026-11-05",2,125.13,3425,68,6,6,3,449.37],["2026-11-06",0,479.05,17660,283,22,19,17,1189.79],["2026-11-06",1,249.01,13560,441,3,3,3,167.89],["2026-11-06",2,140.93,3839,72,10,9,5,606.65],["2026-11-07",0,428.05,16613,248,25,22,19,1371.42],["2026-11-07",1,248.99,12443,423,3,3,3,168.88],["2026-11-07",2,121.47,3960,81,11,8,4,506.44],["2026-11-08",0,490.06,19787,280,27,24,21,1521.36],["2026-11-08",1,212.4,10443,339,3,3,3,180.69],["2026-11-08",2,143.28,4206,96,11,10,5,676.41],["2026-11-09",0,487.02,21628,284,24,21,18,1236.1],["2026-11-09",1,247.62,12718,430,4,3,3,156.68],["2026-11-09",2,138.7,3615,70,11,9,5,662.8],["2026-11-10",0,480.12,18814,244,18,18,16,1115.45],["2026-11-10",1,276.27,14089,454,4,4,4,215.68],["2026-11-10",2,140.55,3701,84,10,9,5,648.62],["2026-11-11",0,539.03,20080,294,25,22,19,1366.52],["2026-11-11",1,260.62,13817,440,5,4,4,237.06],["2026-11-11",2,113.07,3458,76,6,7,4,428.26],["2026-11-12",0,445.3,17015,228,24,24,21,1533.69],["2026-11-12",1,245.26,13013,396,3,2,2,111.73],["2026-11-12",2,113.59,3025,64,8,7,4,473.94],["2026-11-13",0,486.46,18764,265,35,32,28,1939.6],["2026-11-13",1,247.11,13363,385,3,3,3,199.24],["2026-11-13",2,145.41,3894,77,6,7,4,538.22],["2026-11-14",0,419.53,15972,239,31,27,23,1551.61],["2026-11-14",1,252.68,14047,390,4,4,4,220],["2026-11-14",2,130.98,3555,70,9,7,4,451.41],["2026-11-15",0,479.69,18064,231,21,19,17,1131.9],["2026-11-15",1,259.16,12558,404,4,3,3,176.92],["2026-11-15",2,135.37,4453,88,10,8,5,542.99],["2026-11-16",0,512.4,18408,276,31,26,22,1638.19],["2026-11-16",1,232.55,13166,410,3,3,3,159.87],["2026-11-16",2,123.13,4220,80,9,8,4,513.76],["2026-11-17",0,509.32,16902,243,22,19,16,1243.59],["2026-11-17",1,250.85,14717,397,3,3,3,160.67],["2026-11-17",2,129.41,3630,73,8,7,4,510.78],["2026-11-18",0,540.19,19612,268,27,26,23,1665.26],["2026-11-18",1,285.24,14379,495,5,5,4,293.02],["2026-11-18",2,137.63,3865,74,9,9,5,616.27],["2026-11-19",0,426.02,15986,218,30,24,20,1429.71],["2026-11-19",1,281.41,14902,479,4,3,3,191.94],["2026-11-19",2,133.56,3755,69,12,9,5,685.87],["2026-11-20",0,439.68,17540,248,29,29,24,1897.06],["2026-11-20",1,237.08,11977,406,3,3,3,177.28],["2026-11-20",2,111.02,3368,70,9,9,5,604.44],["2026-11-21",0,474.09,17810,251,25,20,17,1305.75],["2026-11-21",1,258.52,13941,454,3,3,3,164.37],["2026-11-21",2,113.22,3306,74,5,5,3,358.7],["2026-11-22",0,527.9,20633,278,32,28,25,1593.94],["2026-11-22",1,259.95,12359,366,2,2,2,116.94],["2026-11-22",2,133.97,4140,85,7,6,3,405.82],["2026-11-23",0,404.38,15803,211,21,17,15,1133.52],["2026-11-23",1,270.64,14100,436,4,3,3,185.78],["2026-11-23",2,110.4,3325,58,9,8,4,559.65],["2026-11-24",0,502.29,18829,259,25,25,22,1520.36],["2026-11-24",1,239.55,12169,390,2,2,2,113.97],["2026-11-24",2,132.71,3689,79,11,9,5,648.01],["2026-11-25",0,456.17,17489,240,26,25,21,1377.64],["2026-11-25",1,273.35,13441,415,3,3,3,170.1],["2026-11-25",2,141.21,3848,77,9,7,4,521.51],["2026-11-26",0,402.86,15163,209,12,12,10,692.88],["2026-11-26",1,250.52,11719,388,3,3,3,189.37],["2026-11-26",2,129.27,3443,77,12,10,5,687.81],["2026-11-27",0,411.85,14033,228,19,16,14,931.89],["2026-11-27",1,256.64,13709,452,3,3,3,178.92],["2026-11-27",2,149.62,4214,79,8,7,4,463.75],["2026-11-28",0,407.11,17257,220,23,21,18,1352.34],["2026-11-28",1,239.81,14131,467,2,2,2,113.81],["2026-11-28",2,127.5,3349,59,11,10,5,687.38],["2026-11-29",0,538.71,24609,374,25,23,20,1453.14],["2026-11-29",1,271.59,15902,495,4,3,3,177.2],["2026-11-29",2,126.58,3519,73,7,7,4,498.23],["2026-11-30",0,466.88,18912,257,22,23,19,1397.78],["2026-11-30",1,235.18,12616,411,2,2,2,122.7],["2026-11-30",2,126.19,3617,65,8,7,4,525.91],["2026-12-01",0,425.42,15435,232,28,24,21,1495.66],["2026-12-01",1,253.28,12064,325,6,5,4,299.31],["2026-12-01",2,122.66,3371,64,10,9,5,579.43],["2026-12-02",0,460.6,17760,247,23,20,17,1241.36],["2026-12-02",1,255.9,12360,389,2,2,2,117.1],["2026-12-02",2,139.61,4161,87,12,11,6,822.14]]}},{"name":"Lumera Skin","vertical":"Skincare","live":"2026-09-07","target":55,"feeP":0.15,"am":"Tom","weeks":[{"w":37,"start":"2026-09-07","days":7,"top":20000,"bal":16462.59,"spend":3076.01,"impr":91833,"clicks":1254,"metaP":63,"orders":59,"newC":46,"rev":5424.25,"fee":461.4,"costs":538,"profit":-76.6},{"w":38,"start":"2026-09-14","days":7,"top":0,"bal":11878.79,"spend":3985.91,"impr":122724,"clicks":1692,"metaP":115,"orders":102,"newC":77,"rev":8986.96,"fee":597.89,"costs":526,"profit":71.89},{"w":39,"start":"2026-09-21","days":7,"top":0,"bal":6510.99,"spend":4667.65,"impr":143792,"clicks":1956,"metaP":141,"orders":123,"newC":93,"rev":11019.78,"fee":700.15,"costs":518,"profit":182.15},{"w":40,"start":"2026-09-28","days":7,"top":0,"bal":1312.36,"spend":4520.55,"impr":136523,"clicks":1863,"metaP":123,"orders":112,"newC":87,"rev":10084.26,"fee":678.08,"costs":553,"profit":125.08},{"w":41,"start":"2026-10-05","days":7,"top":20000,"bal":16194.23,"spend":4450.55,"impr":135432,"clicks":1827,"metaP":130,"orders":114,"newC":85,"rev":10193.93,"fee":667.58,"costs":567,"profit":100.58},{"w":42,"start":"2026-10-12","days":7,"top":0,"bal":11085.52,"spend":4442.36,"impr":136859,"clicks":1932,"metaP":127,"orders":113,"newC":86,"rev":9972.34,"fee":666.35,"costs":513,"profit":153.35},{"w":43,"start":"2026-10-19","days":7,"top":0,"bal":5873.01,"spend":4532.61,"impr":141451,"clicks":1974,"metaP":131,"orders":115,"newC":86,"rev":10169.94,"fee":679.89,"costs":533,"profit":146.89},{"w":44,"start":"2026-10-26","days":7,"top":15000,"bal":15737.45,"spend":4465.71,"impr":135595,"clicks":1803,"metaP":121,"orders":108,"newC":82,"rev":9660.18,"fee":669.86,"costs":560,"profit":109.86},{"w":45,"start":"2026-11-02","days":7,"top":0,"bal":10498.99,"spend":4555.18,"impr":140813,"clicks":1948,"metaP":137,"orders":0,"newC":0,"rev":0,"fee":683.28,"costs":465,"profit":218.28},{"w":46,"start":"2026-11-09","days":7,"top":0,"bal":5300.35,"spend":4520.56,"impr":140472,"clicks":1888,"metaP":121,"orders":111,"newC":85,"rev":9837.95,"fee":678.08,"costs":509,"profit":169.08},{"w":47,"start":"2026-11-16","days":7,"top":9500,"bal":9807.33,"spend":4341.75,"impr":137707,"clicks":1863,"metaP":130,"orders":113,"newC":87,"rev":9851.31,"fee":651.26,"costs":432,"profit":219.26},{"w":48,"start":"2026-11-23","days":7,"top":0,"bal":4586.46,"spend":4539.89,"impr":139301,"clicks":1963,"metaP":121,"orders":107,"newC":81,"rev":9957,"fee":680.98,"costs":571,"profit":109.98},{"w":49,"start":"2026-11-30","days":3,"top":0,"bal":2370.49,"spend":1926.93,"impr":60086,"clicks":799,"metaP":53,"orders":47,"newC":37,"rev":4361.16,"fee":289.04,"costs":516,"profit":-226.96}],"daily":{"campaigns":["Prospecting | Broad","Retargeting | 30d"],"rows":[["2026-10-26",0,494.83,16054,189,11,9,8,692.27],["2026-10-26",1,167.4,4327,81,6,6,4,584.6],["2026-10-27",0,451.63,14255,158,12,10,9,895.9],["2026-10-27",1,188.12,4729,90,7,6,4,536.5],["2026-10-28",0,423.29,14466,176,11,10,9,878.55],["2026-10-28",1,199.85,5217,87,8,7,4,700.62],["2026-10-29",0,425.73,13636,144,7,7,6,598.09],["2026-10-29",1,195.79,4656,90,8,7,4,700.88],["2026-10-30",0,432.93,14783,181,10,8,7,660.42],["2026-10-30",1,221.96,5254,100,7,7,4,664.2],["2026-10-31",0,441.57,14441,172,11,10,9,845.59],["2026-10-31",1,186.8,4463,78,6,5,3,478.66],["2026-11-01",0,428.54,13845,155,7,7,6,606.23],["2026-11-01",1,207.27,5469,102,10,9,5,817.67],["2026-11-02",0,485.83,16343,214,11,0,0,0],["2026-11-02",1,204.11,4895,104,8,0,0,0],["2026-11-03",0,461.89,15269,191,14,0,0,0],["2026-11-03",1,173.78,4394,87,6,0,0,0],["2026-11-04",0,429.11,15522,187,11,0,0,0],["2026-11-04",1,198.86,5103,96,9,0,0,0],["2026-11-05",0,434.21,13258,168,10,0,0,0],["2026-11-05",1,202.69,4862,90,13,0,0,0],["2026-11-06",0,431.18,13357,149,10,0,0,0],["2026-11-06",1,200.29,5121,100,8,0,0,0],["2026-11-07",0,461.91,16360,200,11,0,0,0],["2026-11-07",1,160.13,4271,82,5,0,0,0],["2026-11-08",0,495.13,15767,149,12,0,0,0],["2026-11-08",1,216.06,6291,131,9,0,0,0],["2026-11-09",0,490.24,17322,218,9,9,8,712.3],["2026-11-09",1,202.01,5291,97,11,9,5,830.77],["2026-11-10",0,515.35,18559,234,10,10,9,876.38],["2026-11-10",1,196.78,4996,89,6,5,3,504.37],["2026-11-11",0,456.75,15467,183,10,9,8,814.57],["2026-11-11",1,177.57,4712,90,9,7,4,650.93],["2026-11-12",0,392.76,13075,130,10,9,8,751.43],["2026-11-12",1,192.45,5183,99,8,7,5,562.52],["2026-11-13",0,472.12,14422,162,8,9,8,804.25],["2026-11-13",1,187.99,4958,90,7,7,4,647.75],["2026-11-14",0,434.2,13486,158,9,7,6,573.35],["2026-11-14",1,184,4870,98,6,6,4,557.81],["2026-11-15",0,441.94,13828,159,9,9,8,873.61],["2026-11-15",1,176.4,4303,81,9,8,5,677.91],["2026-11-16",0,421.51,12953,156,10,9,8,754.91],["2026-11-16",1,199.48,5585,99,10,8,5,704.36],["2026-11-17",0,451.95,16772,202,11,10,9,799.65],["2026-11-17",1,168.75,4305,67,8,7,4,683.71],["2026-11-18",0,442.75,14554,177,11,10,9,874.98],["2026-11-18",1,181.9,4965,98,8,7,4,636.41],["2026-11-19",0,429.04,15386,188,10,9,8,734.6],["2026-11-19",1,181.79,4719,88,7,6,4,520.34],["2026-11-20",0,405.47,12365,139,11,9,8,783.68],["2026-11-20",1,210.91,5841,117,8,7,4,620.15],["2026-11-21",0,388.38,12695,142,10,9,8,765.56],["2026-11-21",1,164,4236,82,8,6,4,596.1],["2026-11-22",0,511.69,18466,213,10,9,8,772.01],["2026-11-22",1,184.13,4865,95,8,7,4,604.85],["2026-11-23",0,455.84,13679,174,9,7,6,631.46],["2026-11-23",1,188,4569,82,7,6,4,532.24],["2026-11-24",0,421.28,12753,155,10,8,7,710.42],["2026-11-24",1,177.63,5160,94,10,9,5,884.78],["2026-11-25",0,440.02,15267,209,10,9,8,831.88],["2026-11-25",1,206.36,5106,96,8,7,4,674.82],["2026-11-26",0,478.61,18121,229,11,10,9,930.21],["2026-11-26",1,192.88,5726,89,7,5,3,466.96],["2026-11-27",0,483.38,16095,195,9,9,8,790.05],["2026-11-27",1,172.27,4487,85,5,5,3,487.92],["2026-11-28",0,467.06,14076,180,7,8,7,676.38],["2026-11-28",1,172.78,5018,102,8,7,4,655.66],["2026-11-29",0,469.3,13716,163,12,10,9,994.39],["2026-11-29",1,214.48,5528,110,8,7,4,689.83],["2026-11-30",0,445.59,13434,144,9,8,7,742.68],["2026-11-30",1,183.29,4549,84,7,6,4,552.06],["2026-12-01",0,490.42,17597,223,12,12,11,1124.86],["2026-12-01",1,186.25,4746,82,9,7,4,705.35],["2026-12-02",0,434.85,14873,183,9,8,7,701.81],["2026-12-02",1,186.53,4887,83,7,6,4,534.4]]}},{"name":"Peak & Pine Coffee","vertical":"Coffee subscription","live":"2026-09-07","target":40,"feeP":0.15,"am":"Tom","weeks":[{"w":37,"start":"2026-09-07","days":7,"top":20000,"bal":16592.55,"spend":2963,"impr":141475,"clicks":2205,"metaP":157,"orders":143,"newC":75,"rev":4822.58,"fee":444.45,"costs":306,"profit":138.45},{"w":38,"start":"2026-09-14","days":7,"top":0,"bal":12959.15,"spend":3159.48,"impr":140572,"clicks":2324,"metaP":185,"orders":165,"newC":89,"rev":5651.9,"fee":473.92,"costs":278,"profit":195.92},{"w":39,"start":"2026-09-21","days":7,"top":0,"bal":9029.76,"spend":3416.86,"impr":157052,"clicks":2422,"metaP":176,"orders":151,"newC":84,"rev":4943.51,"fee":512.53,"costs":344,"profit":168.53},{"w":40,"start":"2026-09-28","days":7,"top":20000,"bal":24510.65,"spend":3929.66,"impr":178605,"clicks":2785,"metaP":186,"orders":160,"newC":87,"rev":5508.22,"fee":589.45,"costs":285,"profit":304.45},{"w":41,"start":"2026-10-05","days":7,"top":0,"bal":19762.22,"spend":4129.07,"impr":185691,"clicks":3053,"metaP":165,"orders":147,"newC":81,"rev":4945.37,"fee":619.36,"costs":305,"profit":314.36},{"w":42,"start":"2026-10-12","days":7,"top":0,"bal":14432.07,"spend":4634.91,"impr":225197,"clicks":3649,"metaP":199,"orders":175,"newC":96,"rev":6070.65,"fee":695.24,"costs":287,"profit":408.24},{"w":43,"start":"2026-10-19","days":7,"top":15000,"bal":24115.14,"spend":4623.42,"impr":216492,"clicks":3525,"metaP":176,"orders":158,"newC":82,"rev":5444.71,"fee":693.51,"costs":274,"profit":419.51},{"w":44,"start":"2026-10-26","days":7,"top":0,"bal":18093.26,"spend":5236.42,"impr":236166,"clicks":3951,"metaP":203,"orders":173,"newC":94,"rev":5928.8,"fee":785.46,"costs":253,"profit":532.46},{"w":45,"start":"2026-11-02","days":7,"top":10000,"bal":21629.38,"spend":5620.76,"impr":254584,"clicks":4083,"metaP":199,"orders":178,"newC":102,"rev":5909.51,"fee":843.11,"costs":270,"profit":573.11},{"w":46,"start":"2026-11-09","days":7,"top":0,"bal":14730.95,"spend":5998.64,"impr":276362,"clicks":4388,"metaP":215,"orders":199,"newC":107,"rev":6661.56,"fee":899.8,"costs":305,"profit":594.8},{"w":47,"start":"2026-11-16","days":7,"top":0,"bal":6960.97,"spend":6756.5,"impr":296157,"clicks":4375,"metaP":251,"orders":219,"newC":112,"rev":7751.99,"fee":1013.47,"costs":324,"profit":689.47},{"w":48,"start":"2026-11-23","days":7,"top":0,"bal":-861.42,"spend":6802.08,"impr":311970,"clicks":5218,"metaP":221,"orders":198,"newC":106,"rev":6686.01,"fee":1020.31,"costs":322,"profit":698.31},{"w":49,"start":"2026-11-30","days":3,"top":0,"bal":-4477,"spend":3143.98,"impr":143346,"clicks":2301,"metaP":85,"orders":82,"newC":45,"rev":2916.16,"fee":471.6,"costs":298,"profit":173.6}],"daily":null}]}</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('data').textContent);
+const B=D.brands,$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok=v=>v!=null&&isFinite(v);
+const $f=(d=2)=>v=>!ok(v)?'—':(v<0?'−$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pf=(d=1)=>v=>!ok(v)?'—':(v*100).toFixed(d)+'%';
+const xf=v=>!ok(v)?'—':v.toFixed(2)+'×';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dl=d=>MON[+d.slice(5,7)-1]+' '+(+d.slice(8));
+const T={cpaA:1,cpaR:1.2,runR:7,runA:14,mar:.25,scale:.8};
+const K=['spend','impr','clicks','metaP','orders','newC','rev'];
+const add=rs=>{const s={};K.forEach(k=>s[k]=rs.reduce((a,r)=>a+r[k],0));return s};
+// per-brand series bases
+function base(b){
+ if(b._b)return b._b;
+ const full=b.weeks.filter(w=>w.days===7),cur=b.weeks.at(-1);
+ let days=null;
+ if(b.daily){const m={};b.daily.rows.forEach(r=>{const o=m[r[0]]||(m[r[0]]={d:r[0],spend:0,impr:0,clicks:0,metaP:0,orders:0,newC:0,rev:0});K.forEach((k,i)=>o[k]+=r[i+2])});days=Object.values(m).sort((a,b)=>a.d<b.d?-1:1)}
+ const burn=cur.spend*(1+b.feeP)/cur.days;
+ return b._b={full,cur,days,burn,run:cur.bal<=0?0:cur.bal/burn};
+}
+// period engines
+function series(b,m){
+ const x=base(b);
+ if(m.per==='r7'&&x.days){const p=[],f=[];for(let i=6;i<x.days.length;i++){const s=add(x.days.slice(i-6,i+1));p.push({x:dl(x.days[i].d),y:m.f(s,b)});f.push(m.f(x.days[i],b))}return {pts:p,faint:m.daily?f:null,label:'Rolling 7 days',cmp:p.at(-8),cmpTxt:'7 days earlier'}}
+ if(m.per==='r4w'){const W=x.full,p=[];for(let i=3;i<W.length;i++)p.push({x:'W'+W[i].w,y:m.f(add(W.slice(i-3,i+1)),b)});return {pts:p,label:'Rolling 4 weeks',cmp:p.at(-2),cmpTxt:'a week earlier'}}
+ const p=x.full.map(w=>({x:'W'+w.w,y:m.f(w,b)}));
+ return {pts:p,label:m.per==='r7'?'Weekly (no daily data)':'Weekly',cmp:p.at(-2),cmpTxt:'previous week'};
+}
+const CPAT=b=>b.target;
+const M=[
+ {cat:'Delivery',k:'cpm',t:'CPM',who:'both',per:'r7',daily:1,f:s=>s.spend/s.impr*1000,fmt:$f(2),why:'Price of 1,000 impressions in the Meta auction.'},
+ {cat:'Delivery',k:'ctr',t:'CTR (link)',who:'both',per:'r7',f:s=>s.clicks/s.impr,fmt:pf(2),why:'Share of impressions that became a click.'},
+ {cat:'Delivery',k:'cpc',t:'CPC (link)',who:'admin',per:'r7',f:s=>s.spend/s.clicks,fmt:$f(2),why:'Cost of one visitor to the site.'},
+ {cat:'Conversion',k:'cvr',t:'Conversion rate',who:'admin',per:'r7',f:s=>s.orders/s.clicks,fmt:pf(2),why:'Orders per link click.'},
+ {cat:'Conversion',k:'ncs',t:'New-customer share',who:'both',per:'r4w',f:s=>s.newC/s.orders,fmt:pf(0),why:'Orders from first-time customers.'},
+ {cat:'Conversion',k:'mpo',t:'Meta Purchases ÷ Orders',who:'admin',per:'r7',f:s=>s.metaP/s.orders,fmt:xf,why:'Meta-attributed purchases against store orders.'},
+ {cat:'Efficiency',k:'cpan',t:'CPA (new customers)',who:'both',per:'r7',f:s=>s.spend/s.newC,fmt:$f(2),tgt:CPAT,why:'Ad spend per new customer, against the target.'},
+ {cat:'Efficiency',k:'cpai',t:'All-in CPA',who:'both',per:'r7',f:(s,b)=>s.spend*(1+b.feeP)/s.newC,fmt:$f(2),tgt:CPAT,why:'Ad spend plus management fee, per new customer.'},
+ {cat:'Efficiency',k:'cpaa',t:'CPA (all orders)',who:'admin',per:'r7',f:s=>s.spend/s.orders,fmt:$f(2),why:'Ad spend per order, new and returning.'},
+ {cat:'Efficiency',k:'roas',t:'ROAS',who:'both',per:'r7',f:s=>s.rev/s.spend,fmt:xf,why:'Revenue per $1 of ad spend.'},
+ {cat:'Efficiency',k:'aov',t:'AOV',who:'both',per:'r4w',f:s=>s.rev/s.orders,fmt:$f(2),why:'Average order value.'},
+ {cat:'Efficiency',k:'camp',t:'Campaigns: CPA (new)',who:'both',special:'camp'},
+ {cat:'Money',k:'run',t:'Budget runway',who:'both',special:'run'},
+ {cat:'Money',k:'mar',t:'Agency margin',who:'admin',per:'w',f:s=>s.profit/s.fee,fmt:pf(0),why:'Our profit ÷ management fee.'},
+ {cat:'Money',k:'stmt',t:'Budget statement',who:'brand',special:'stmt'}];
+const CATS=[['Delivery','What it costs to be seen and clicked.'],['Conversion','Whether clicks become buyers.'],['Efficiency','What a customer costs and what comes back.'],['Money','Money in, money out, and what is left.']];
+// campaigns
+function camp(b,n){
+ const end=D.asOf,st=new Date(Date.UTC(+end.slice(0,4),+end.slice(5,7)-1,+end.slice(8))-(n-1)*864e5).toISOString().slice(0,10);
+ return b.daily.campaigns.map((c,i)=>{const r=b.daily.rows.filter(x=>x[1]===i&&x[0]>=st);const sp=r.reduce((a,x)=>a+x[2],0),nc=r.reduce((a,x)=>a+x[7],0);return {c,sp,nc,cpa:nc?sp/nc:null}});
+}
+// chart
+const NS='http://www.w3.org/2000/svg',OBS=new ResizeObserver(es=>es.forEach(e=>e.target._d&&e.target._d()));
+const nice=r=>{const e=10**Math.floor(Math.log10(r||1)),f=r/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e};
+function chart(fig,c){
+ const s=document.createElementNS(NS,'svg');fig.appendChild(s);
+ s._d=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const L=46,R=10,Tp=10,Bt=20,iw=W-L-R,ih=H-Tp-Bt,P=c.pts,n=P.length,bd=iw/n;
+  const vals=P.map(p=>p.y).concat(c.faint||[]).concat(c.ref!=null?[c.ref]:[]).concat(c.zero?[0]:[]).filter(ok);
+  if(!vals.length){s.innerHTML='';return}
+  let lo=Math.min(...vals),hi=Math.max(...vals);const pd=(hi-lo)*.1||Math.abs(hi)*.1||1;hi+=pd;if(!(c.zero&&lo>=0))lo-=pd;
+  const st=nice((hi-lo)/3),y=v=>Tp+ih*(1-(v-lo)/(hi-lo)),x=i=>L+bd*(i+.5);
+  let o='';
+  for(let t=Math.ceil(lo/st)*st;t<=hi;t+=st)o+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--ln)"/><text x="${L-5}" y="${y(t)+4}" text-anchor="end">${c.ax(t)}</text>`;
+  const step=Math.ceil(46/bd);
+  P.forEach((p,i)=>{if((n-1-i)%step===0)o+=`<text x="${x(i)}" y="${H-5}" text-anchor="middle">${p.x}</text>`});
+  if(c.ref!=null)o+=`<line x1="${L}" x2="${W-R}" y1="${y(c.ref)}" y2="${y(c.ref)}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${W-R}" y="${y(c.ref)-4}" text-anchor="end" style="fill:var(--ink)">${c.refL}</text>`;
+  if(c.kind==='bar'){P.forEach((p,i)=>{if(!ok(p.y))return;const a=y(0),b2=y(p.y);o+=`<rect x="${x(i)-bd*.3}" width="${bd*.6}" y="${Math.min(a,b2)}" height="${Math.max(1,Math.abs(b2-a))}" fill="${p.y<0?'var(--red)':'var(--ink)'}" opacity="${p.h?.35:.8}"/>`})}
+  else{
+   if(c.faint)c.faint.forEach((v,i)=>{if(ok(v))o+=`<circle cx="${x(i)}" cy="${y(v)}" r="2.2" fill="var(--sl)" opacity=".55"/>`});
+   let d='',pen=0;P.forEach((p,i)=>{if(!ok(p.y)){pen=0;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(p.y).toFixed(1);pen=1});
+   o+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+   const li=P.length-1;if(ok(P[li].y))o+=`<circle cx="${x(li)}" cy="${y(P[li].y)}" r="4" fill="${P[li].h?'var(--bg)':'var(--ink)'}" stroke="var(--ink)" stroke-width="2"/>`;
+   (c.marks||[]).forEach(k=>{o+=`<path d="M${x(k.i)-4} ${Tp+ih} l4 -7 l4 7z" fill="var(--blu)"/>`})}
+  s.innerHTML=o};
+ OBS.observe(s);s._d();
+}
+const short=v=>Math.abs(v)>=1000?(v<0?'−':'')+'$'+(Math.abs(v)/1000).toFixed(0)+'k':$f(0)(v);
+// cards
+function card(b,m,admin){
+ const tag=admin&&m.who==='admin'?' <span class="chip adm">admin only</span>':'';
+ if(m.special==='camp'){
+  if(!b.daily)return '';
+  const a=camp(b,28),z=camp(b,7),mx=Math.max(...a.concat(z).map(r=>r.cpa||0),b.target)*1.08;
+  return `<div class="card wide"><div class="ct"><b>${m.t}${tag}</b><span class="per">Last 28 days (bar) · last 7 days · line = target ${$f(0)(b.target)}</span></div><div class="bars">${a.map((r,i)=>{const q=r.cpa/b.target,col=q>T.cpaR?'var(--red)':q>T.cpaA?'var(--amb)':'var(--grn)';return `<div class="row"><span>${esc(r.c)}</span><span class="track"><span class="fill" style="width:${(r.cpa/mx*100).toFixed(1)}%;background:${col}"></span><span class="tick" style="left:${(b.target/mx*100).toFixed(1)}%"></span></span><span class="num"><b>${$f(2)(r.cpa)}</b><br><span class="sl small">28 days</span></span><span class="num">${$f(2)(z[i].cpa)}<br><span class="sl small">7 days</span></span></div>`}).join('')}</div></div>`}
+ if(m.special==='run'){
+  const x=base(b);
+  return `<div class="card" data-chart="run"><div class="ct"><b>${m.t}${tag}</b><span class="per">Today · balance by week</span></div><div class="val ${x.cur.bal<=0||x.run<T.runR?'bad':''}">${x.cur.bal<=0?'Overdrawn':x.run.toFixed(1)+' days'}</div><div class="sub">Balance ${$f(0)(x.cur.bal)} · spending ${$f(0)(x.burn)}/day incl. fee · ▲ top-up</div><div class="fig"></div></div>`}
+ if(m.special==='stmt'){
+  return `<div class="card wide"><div class="ct"><b>${m.t}</b><span class="per">Weekly</span></div><div class="scroll"><table><thead><tr><th>Week</th><th class="num">Top-up</th><th class="num">Ad spend</th><th class="num">Fee</th><th class="num">Balance</th></tr></thead><tbody>${[...b.weeks].reverse().map(w=>`<tr><td>W${w.w}${w.days<7?' (to date)':''}</td><td class="num">${w.top?$f(2)(w.top):''}</td><td class="num">${$f(2)(w.spend)}</td><td class="num">${$f(2)(w.fee)}</td><td class="num" style="${w.bal<0?'color:var(--red)':''}">${$f(2)(w.bal)}</td></tr>`).join('')}</tbody></table></div></div>`}
+ const S=series(b,m),last=S.pts.at(-1).y,cmp=S.cmp?.y;
+ const tg=m.tgt?m.tgt(b):null,cls=tg?(last>tg?'bad':'ok'):'';
+ const dlt=ok(last)&&ok(cmp)?`${last>=cmp?'▲':'▼'} ${Math.abs((last/cmp-1)*100).toFixed(0)}% vs ${S.cmpTxt}`:'';
+ return `<div class="card" data-k="${m.k}"><div class="ct"><b>${m.t}${tag}</b><span class="per">${S.label}</span></div><div class="val ${cls}">${m.fmt(last)}</div><div class="sub">${tg?`target ${$f(0)(tg)} · ${xf(last/tg)} · `:''}${dlt}</div><div class="fig"></div></div>`;
+}
+function drawCards(root,b){
+ root.querySelectorAll('.card[data-k]').forEach(el=>{const m=M.find(q=>q.k===el.dataset.k),S=series(b,m);chart(el.querySelector('.fig'),{pts:S.pts,faint:S.faint,ref:m.tgt?m.tgt(b):null,refL:'target',ax:m.k==='mar'?pf(0):m.fmt===xf?(v=>v.toFixed(1)+'×'):m.fmt,kind:m.k==='mar'?'bar':'line',zero:m.k==='mar'})});
+ root.querySelectorAll('.card[data-chart=run]').forEach(el=>chart(el.querySelector('.fig'),{pts:b.weeks.map(w=>({x:'W'+w.w,y:w.bal,h:w.days<7})),ref:0,refL:'zero',zero:true,ax:short,marks:b.weeks.map((w,i)=>w.top?{i}:null).filter(Boolean)}));
+}
+function cats(b,admin){
+ return CATS.map(([c,why])=>{const ms=M.filter(m=>m.cat===c&&(admin?true:m.who!=='admin'));const html=ms.map(m=>card(b,m,admin)).join('');return html?`<h3>${c==='Money'&&admin?'Money and the agency':c}</h3><div class="sl small">${why}</div><div class="grid">${html}</div>`:''}).join('');
+}
+// admin status
+function status(b){
+ const x=base(b),cpa=series(b,M[6]).pts.at(-1).y,ratio=cpa/b.target,roas=series(b,M[9]).pts.at(-1).y,wl=x.full.at(-1),mar=wl.profit/wl.fee;
+ const rl=x.cur.bal<=0||x.run<T.runR?'r':x.run<T.runA?'a':'g',cl=ratio>T.cpaR?'r':ratio>T.cpaA?'a':'g',ml=mar<0?'r':mar<T.mar?'a':'g';
+ return {x,cpa,ratio,roas,wl,mar,rl,cl,ml,win:b.daily?'7 days':'W'+wl.w};
+}
+const ord={r:0,a:1,g:2,b:3};
+let V='admin',SEL=0;
+function admin(){
+ const st=B.map(status);
+ const Q=[];
+ B.forEach((b,i)=>{const s=st[i],n=`<b>${esc(b.name)}</b>`;
+  if(s.rl!=='g')Q.push([s.rl,s.x.cur.bal<=0?`${n}: balance ${$f(0)(s.x.cur.bal)}, still spending ${$f(0)(s.x.burn)}/day.`:`${n}: ${s.x.run.toFixed(1)} days of budget left. Ask for a top-up.`]);
+  if(s.cl!=='g')Q.push([s.cl,`${n}: CPA (new) ${$f(2)(s.cpa)} is ${xf(s.ratio)} the ${$f(0)(b.target)} target (${s.win}).`]);
+  if(s.ml!=='g')Q.push([s.ml,`${n}: agency margin ${pf(0)(s.mar)} of fee in W${s.wl.w}.`]);
+  if(b.daily){const a=camp(b,28),z=camp(b,7);a.forEach((r,j)=>{const q=r.cpa/b.target,q7=z[j].cpa/b.target;if(q>T.cpaR)Q.push(['r',`${n} / ${esc(r.c)}: CPA (new) ${$f(2)(r.cpa)} over 28 days, ${xf(q)} target.`]);else if(q7>T.cpaR)Q.push(['a',`${n} / ${esc(r.c)}: last 7 days at ${xf(q7)} target (early warning).`])})}
+  if(s.ratio<=T.scale&&s.rl==='g')Q.push(['b',`${n}: CPA at ${xf(s.ratio)} target with ${s.x.run.toFixed(0)} days of runway. Room to propose a larger budget.`]);
+ });
+ Q.sort((a,b)=>ord[a[0]]-ord[b[0]]);
+ const red=st.filter(s=>[s.rl,s.cl,s.ml].includes('r')).length;
+ const b=B[SEL];
+ $('#app').innerHTML=`<h2>Today, <span class="key">${red} of ${B.length}</span> brands need action</h2><div class="sl small">Thu 3 Dec 2026 · data through 2 Dec · red: runway under ${T.runR} days, CPA over ${T.cpaR}× target, or margin below 0</div>
+ <div class="top" style="margin-top:16px"><div class="scroll"><table class="mx"><thead><tr><th>Brand</th><th>Runway</th><th>CPA (new) vs target</th><th>ROAS</th><th>Agency margin</th></tr></thead><tbody>${st.map((s,i)=>`<tr tabindex="0" data-i="${i}" class="${i===SEL?'on':''}"><th>${esc(B[i].name)}<span class="sl small" style="display:block;font-weight:400">${esc(B[i].am)} · target ${$f(0)(B[i].target)}</span></th><td class="${s.rl}"><b>${s.x.cur.bal<=0?'Overdrawn':s.x.run.toFixed(1)+' d'}</b><span>${$f(0)(s.x.cur.bal)}</span></td><td class="${s.cl}"><b>${xf(s.ratio)}</b><span>${$f(2)(s.cpa)} · ${s.win}</span></td><td><b>${xf(s.roas)}</b><span>${s.win}</span></td><td class="${s.ml}"><b>${pf(0)(s.mar)}</b><span>W${s.wl.w}</span></td></tr>`).join('')}</tbody></table></div>
+ <div><b>Needs attention</b><ol class="q">${Q.map(q=>`<li><i class="${q[0]}"></i><span>${q[1]}</span></li>`).join('')}</ol></div></div>
+ <div class="brandbar"><b style="font-size:18px">${esc(b.name)}</b><div class="seg" id="bs" role="group" aria-label="Brand">${B.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===SEL}">${esc(x.name)}</button>`).join('')}</div></div>
+ ${cats(b,true)}`;
+ drawCards($('#app'),b);
+}
+function brand(i){
+ const b=B[i];
+ $('#app').innerHTML=`<h2>${esc(b.name)}</h2><div class="sl small">Your Meta ads report · data through 2 Dec 2026 · target cost per new customer ${$f(0)(b.target)} · management fee ${(b.feeP*100).toFixed(0)}% of ad spend · account manager ${esc(b.am)}</div>${cats(b,false)}`;
+ drawCards($('#app'),b);
+}
+const VIEWS=[['admin','Admin'],...B.map((b,i)=>['brand-'+i,'Brand: '+b.name.split(' ')[0]])];
+function go(){
+ const h=location.hash.slice(1);V=VIEWS.some(v=>v[0]===h)?h:'admin';
+ $('#view').innerHTML=VIEWS.map(([k,l])=>`<button data-v="${k}" aria-pressed="${k===V}">${esc(l)}</button>`).join('');
+ V==='admin'?admin():brand(+V.split('-')[1]);
+}
+$('#view').addEventListener('click',e=>{const v=e.target.dataset.v;if(v){location.hash=v;if(location.hash.slice(1)!==v)go()}});
+$('#app').addEventListener('click',e=>{const t=e.target.closest('[data-i]');if(!t||V!=='admin')return;SEL=+t.dataset.i;admin()});
+$('#app').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr[data-i]')){e.preventDefault();SEL=+e.target.dataset.i;admin()}});
+addEventListener('hashchange',go);
+go();
+}
+</script>
+</body>
+</html>

@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Builder Home Assignment</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='review.css') }}">
+  {% if page == 'conversations' %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='conversation.css') }}">
+    <script src="{{ url_for('static', filename='conversation.js') }}" defer></script>
+  {% endif %}
   {% if page == 'access' %}<script src="{{ url_for('static', filename='access.js') }}" defer></script>{% endif %}
 </head>
 <body>
@@ -51,13 +55,40 @@
           <iframe class="document" title="One-page reporting data audit" src="{{ url_for('material', kind='findings') }}"></iframe>
         </section>
       {% elif page == 'conversations' %}
-        <section class="content">
-          <h1>AI conversations</h1>
-          <p>The complete original note.</p>
-          <a class="button secondary" href="{{ url_for('material', kind='conversations') }}">Download original note</a>
-          <div class="chats">
-            {% for title, body in chats %}
-              <details><summary>{{ title }}</summary><div class="chat-body">{{ body }}</div></details>
+        <section class="content conversation-page">
+          <h1>Full conversations with ai tools</h1>
+          <a class="button secondary note-download" href="{{ url_for('material', kind='conversations') }}">Download Obsidian note</a>
+          <div class="aichat">
+            {% for item in chat %}
+              {% if item.title is defined %}
+                <h2 class="aichat-title">{{ item.tool }} · <b>{{ item.title }}</b></h2>
+              {% else %}
+                <div class="aichat-row {{ 'me' if item.is_me else 'ai' }}{% if item.artifact %} has-card{% endif %}">
+                  <span class="aichat-avatar" aria-hidden="true">{{ item.author if item.is_me else item.author[0] }}</span>
+                  <div class="aichat-stack">
+                    <div class="aichat-who">{{ item.author }}</div>
+                    {% if item.body %}
+                      <div class="aichat-bubble" dir="auto">
+                        {{ item.body }}
+                        <button type="button" class="aichat-copy" data-copy="{{ item.raw }}">Copy</button>
+                      </div>
+                    {% endif %}
+                    {% if item.artifact %}
+                      <div class="aichat-card">
+                        <div class="aichat-bar">
+                          <span class="aichat-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                          <span class="aichat-t">{{ item.caption }}</span>
+                          <span class="aichat-tag">HTML</span>
+                          <button type="button" class="aichat-btn" data-height="{{ item.height }}">Show full page</button>
+                          <button type="button" class="aichat-btn" data-collapse aria-expanded="true">Collapse</button>
+                          <a class="aichat-btn" href="{{ url_for('conversation_artifact', name=item.artifact) }}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+                        </div>
+                        <iframe title="{{ item.caption }}" loading="lazy" height="640" sandbox="allow-scripts" src="{{ url_for('conversation_artifact', name=item.artifact) }}"></iframe>
+                      </div>
+                    {% endif %}
+                  </div>
+                </div>
+              {% endif %}
             {% endfor %}
           </div>
         </section>

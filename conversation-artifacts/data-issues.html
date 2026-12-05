@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Issues and Truth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an audit sheet for the team deciding what the dashboard trusts
+   IDEA an auditor's grid: every brand-week is a cell, coloured by where its truth comes from, stamped where something is wrong
+   PICTURE brands × weeks grid with source colours and issue stamps, clicking a stamp opens the issue
+   COLOUR white ground, black ink, blue daily rows, green typed weeks, red for wrong values, amber for missing
+   TYPE Figtree 800 for titles and figures, Figtree for text
+   LAYOUT title and counts, the grid full width, the five rules, then issue list left and detail right */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mute:light-dark(#5d6470,#9aa3ad);--rule:light-dark(#e3e6ea,#262b33);--panel:light-dark(#f5f6f8,#161a21);--d:#0a5cff;--t:#00a05a;--bad:#e6261f;--mis:#ffb400;--ok:#00a05a}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(30px,4.6vw,48px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.sec{border-top:6px solid var(--ink)}
+.counts{display:flex;flex-wrap:wrap;gap:28px;margin:18px 0 4px}
+.counts div{font-size:14px;color:var(--mute)}
+.counts b{display:block;font-size:clamp(30px,4vw,40px);font-weight:800;line-height:1;color:var(--ink)}
+.scroll{overflow-x:auto}
+.grid{display:grid;grid-template-columns:150px repeat(13,minmax(46px,1fr)) minmax(70px,1.3fr);gap:4px;min-width:860px;margin-top:18px}
+.grid .h{font-size:13px;color:var(--mute);text-align:center;align-self:end;padding-bottom:2px}
+.grid .bn{font-weight:800;align-self:center;font-size:15px}
+.cell{position:relative;min-height:58px;border-radius:6px;border:2px solid transparent;display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px;padding:4px;cursor:default}
+.cell.d{background:color-mix(in srgb,var(--d) 22%,var(--bg))}
+.cell.t{background:color-mix(in srgb,var(--t) 22%,var(--bg))}
+.cell.p{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--ink) 14%,transparent) 6px 8px)}
+.cell.tot{background:var(--panel)}
+.cell.hit{border-color:var(--ink)}
+.stamp{font:inherit;font-size:12px;font-weight:800;min-width:24px;height:24px;border-radius:12px;border:0;color:#fff;cursor:pointer;padding:0 5px}
+.stamp.mistake{background:var(--bad)}
+.stamp.missing{background:#b07800}
+.stamp.format{background:#6a4fd6}
+.stamp.note{background:#5d6470}
+.stamp.on{outline:3px solid var(--ink);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:6px}
+.rules{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;counter-reset:r}
+.rules li{border-top:4px solid var(--ink);padding-top:10px;font-size:15px;counter-increment:r}
+.rules li::before{content:"Rule " counter(r);display:block;font-weight:800;font-size:14px;margin-bottom:2px}
+.issues{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:28px;align-items:start}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters button{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border-radius:20px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--d);outline-offset:2px}
+.list{list-style:none;padding:0;margin:0}
+.list button{font:inherit;width:100%;text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:12px;border:0;border-top:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.list button:hover{background:var(--panel)}
+.list button[aria-current=true]{background:var(--panel);box-shadow:inset 5px 0 var(--ink)}
+.list b{display:block;font-size:15px}
+.list span.m{font-size:13px;color:var(--mute)}
+.det{position:sticky;top:12px;border:2px solid var(--ink);border-radius:14px;padding:20px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:10px;color:#fff;margin-right:6px}
+.chip.mistake{background:var(--bad)}.chip.missing{background:#b07800}.chip.format{background:#6a4fd6}.chip.note{background:#5d6470}
+.sev{font-size:13px;color:var(--mute)}
+.det h2{margin-top:10px}
+.det h3{margin-top:16px}
+.ev{border-collapse:collapse;font-size:14px;width:100%}
+.ev th,.ev td{padding:5px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev th{font-size:13px;color:var(--mute);font-weight:600}
+.ev th:first-child,.ev td:first-child{text-align:left;white-space:normal}
+.ev td.x{color:var(--bad);font-weight:700;text-decoration:line-through;text-decoration-thickness:1px}
+.ev td.y{color:var(--ok);font-weight:800}
+.truth{border:2px solid var(--ink);border-radius:10px;padding:12px 14px;margin-top:6px}
+.vd{font-size:17px;font-weight:800;line-height:1.35}
+.kd{display:grid;gap:8px;margin-top:10px}
+.kd>div{border-radius:8px;padding:10px 12px}
+.kd b{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.kd ul{margin:6px 0 0;padding-left:18px}.kd li{margin:3px 0}
+.k{background:color-mix(in srgb,var(--ok) 13%,var(--bg))}.k b{color:var(--ok)}
+.d{background:color-mix(in srgb,var(--bad) 11%,var(--bg))}.d b{color:var(--bad)}
+.truth p,.treat p{margin:0}
+.rref{font-size:13px;color:var(--mute);margin-top:4px}
+@media(max-width:900px){.issues{grid-template-columns:minmax(0,1fr)}.det{position:static}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.rules{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>14 problems in the workbook, and which value to trust for each</h1>
+<p class="mute">Every brand-week below is coloured by where its true numbers come from. Numbered stamps mark something wrong or missing in that week; click one, or pick from the list further down, to see the evidence and the decision.</p>
+<div class="counts" id="counts"></div>
+<div class="scroll"><div class="grid" id="grid"></div></div>
+<div class="legend"><span><i style="background:color-mix(in srgb,var(--d) 22%,var(--bg))"></i>Truth from daily rows</span><span><i style="background:color-mix(in srgb,var(--t) 22%,var(--bg))"></i>Truth from typed weekly values</span><span><i style="background-image:repeating-linear-gradient(135deg,transparent 0 6px,#999 6px 8px)"></i>Week still in progress</span><span><i style="background:var(--bad)"></i>Mistake</span><span><i style="background:#b07800"></i>Missing</span><span><i style="background:#6a4fd6"></i>Format</span><span><i style="background:#5d6470"></i>Not an error, needs a decision</span></div>
+</div></header>
+
+<section class="band sec"><div class="wrap">
+<h2>Five rules decide every case</h2>
+<ol class="rules">
+<li>Daily rows exist → <b>the daily rows win</b>. Any typed weekly value that disagrees is discarded.</li>
+<li>No daily rows → <b>the typed weekly value wins</b>. It is never split into invented days.</li>
+<li>Every calculated column and every TOTAL row in the sheet is <b>discarded and recomputed</b>.</li>
+<li>Top-up, Our costs, Internal comment and Brands have no other source: <b>the typed value is kept</b>.</li>
+<li>Missing stays missing: <b>never 0, never guessed</b>. It is flagged until someone fills it.</li>
+</ol>
+</div></section>
+
+<section class="band sec" id="list"><div class="wrap">
+<h2>Each problem, its evidence and the decision</h2>
+<div class="filters" id="fb" aria-label="Filter by brand"></div>
+<div class="filters" id="ft" aria-label="Filter by type"></div>
+<div class="issues"><ul class="list" id="ul"></ul><article class="det" id="det" aria-live="polite"></article></div>
+</div></section>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const BR=['Nordwell','Lumera Skin','Peak & Pine Coffee'],BK=['NW','LU','PK'];
+const TY={mistake:'Mistake',missing:'Missing',format:'Format',note:'Needs a decision'};
+const SEV={3:'High: changes numbers the brand was sent',2:'Medium: wrong or blank cells, no money moved',1:'Low: limits what can be shown or checked'};
+const W=[37,38,39,40,41,42,43,44,45,46,47,48,49];
+const range=(b,a,z)=>W.filter(w=>w>=a&&w<=z).map(w=>b+w);
+/* cells: brand key + week, or brand key + 'T' for TOTAL. stamp:false = highlight only */
+const I=[
+{id:1,type:'mistake',sev:3,brands:['NW'],cells:['NW44'],title:'Nordwell Week 44 typed twice, with different results',
+ where:'INT - Nordwell weekly, rows 8 and 9. BRAND - Nordwell weekly, row 8.',
+ what:'Two rows share the Week 44 dates. Spend, impressions and clicks are identical, but purchases, orders, new customers and revenue differ. The daily rows match row 8. The brand report carries row 9, so the brand was shown 11 fewer orders and $675.15 less revenue than really happened.',
+ ev:[['','INT row 8','INT row 9 = BRAND','Daily rows'],['Total Spend','$5,970.59','$5,970.59','$5,970.59'],['Meta Purchases','270','!262','270'],['Orders','244','!233','244'],['New Customers','198','!189','198'],['Revenue','$15,003.25','!$14,328.10','$15,003.25']],
+ v:"The daily rows are right. INT row 9 is wrong, and so is the BRAND Week 44 row.",keep:["The 7 daily rows for 26 Oct–1 Nov: 244 orders, 198 new customers, $15,003.25 revenue", "INT row 8, because it matches the daily rows"],drop:["INT row 9: delete it", "The BRAND Week 44 row: replace it, because it copied row 9"],rules:[1],
+ treat:'Admin: one Week 44 row, built from daily data, with a flag that the brand was sent row 9 and needs a correction. Brand view: the corrected numbers, marked as revised.'},
+{id:2,type:'mistake',sev:3,brands:['NW'],cells:['NWT'],title:'Nordwell INT TOTAL counts Week 44 twice',
+ where:'INT - Nordwell weekly, TOTAL row.',
+ what:'Because Week 44 appears twice, the internal TOTAL adds it twice. Spend and the agency\'s fee are inflated by a full week. The BRAND TOTAL has one Week 44, but the wrong one, and is also missing 22 Nov (problem 3).',
+ ev:[['','INT TOTAL','BRAND TOTAL','Correct'],['Total Spend','!$71,858.96','!$65,888.37','$66,810.19'],['Orders','!2,783','!2,539','2,586'],['Revenue','!$173,915.88','!$158,912.63','$161,704.48'],['Management fee','!$10,778.84','!$9,883.25','$10,021.53']],
+ v:"Both TOTAL rows are wrong. Throw them away and add up the corrected weeks.",keep:["The 13 week rows, with Week 44 and Week 47 rebuilt from daily rows", "Recomputed: spend $66,810.19, 2,586 orders, $161,704.48 revenue"],drop:["The INT TOTAL row: it counts Week 44 twice", "The BRAND TOTAL row: it carries row 9 and the short Week 47"],rules:[1,3],
+ treat:'Totals are never stored. The dashboard sums the corrected weeks every time it shows them.'},
+{id:3,type:'missing',sev:3,brands:['NW'],cells:['NW47'],title:'Nordwell Week 47 is missing Sunday 22 Nov',
+ where:'INT and BRAND - Nordwell weekly, Week 47.',
+ what:'The weekly row has 6 of the 7 days. The gap is exactly the 22 Nov daily rows: $921.82 of spend. The balance was still charged for the full week plus its fee, so the brand paid for spend its report does not show.',
+ ev:[['','Weekly row','Daily rows'],['Total Spend','!$5,195.32','$6,117.14'],['Impressions','!211,484','248,616'],['Link Clicks','!4,585','5,314'],['Orders','!211','247'],['New Customers','!167','197'],['Revenue','!$13,616.53','$15,733.23'],['Management fee','!$779.30','$917.57'],['Brand Balance','$32,746.03','$32,746.03']],
+ v:"The daily rows are right. The Week 47 row is short by a whole day.",keep:["All 7 daily rows for 16–22 Nov: $6,117.14 spend, 247 orders, $15,733.23 revenue", "The Week 47 balance of $32,746.03, which already matches the 7 days"],drop:["Spend, impressions, clicks, purchases, orders, new customers, revenue and fee in the Week 47 row, in both INT and BRAND"],rules:[1,3],
+ treat:'Admin: Week 47 rebuilt from 7 days, with a flag that the brand report under-states spend by $921.82 and the fee by $138.27. Brand view: the corrected week, marked as revised.'},
+{id:4,type:'missing',sev:3,brands:['LU'],cells:['LU45'],title:'Lumera Week 45 recorded no orders or revenue',
+ where:'Daily - Lumera, 2–8 Nov (14 rows). INT and BRAND - Lumera weekly, Week 45.',
+ what:'Orders, New Customers and Revenue are 0 for the whole week, in the daily rows and the weekly row. Meta still counted 137 purchases and spend ran as normal. The internal comment says the brand moved to a new checkout page that week: tracking broke, sales did not stop.',
+ ev:[['','Sheets say','What is true'],['Total Spend','$4,555.18','$4,555.18'],['Meta Purchases','137','137'],['Orders','!0','unknown'],['New Customers','!0','unknown'],['Revenue','!$0.00','unknown'],['CPA (new customers)','blank','unknown']],
+ v:"The zeros are false. The spend is real, but nobody knows the store results for this week.",keep:["Spend $4,555.18, impressions and clicks", "The fee of $683.28, because the money really went out", "Meta's 137 purchases, as a hint only"],drop:["The 0 orders, 0 new customers and $0 revenue: they become missing, not 0", "CPA, CPA new and AOV for this week, which stay out of totals too"],rules:[5],
+ treat:'Show the week as missing, not 0. Leave it out of CPA and AOV, here and in totals: Lumera\'s cost per new customer over the period is $53.08 without it, against $57.97 if its spend is counted with no customers. The fee of $683.28 is still correct, because the spend was real.'},
+{id:5,type:'mistake',sev:2,brands:['LU'],cells:['LUT'],title:'Lumera INT TOTAL leaves out two weeks of spend',
+ where:'INT - Lumera weekly, TOTAL row.',
+ what:'Weeks 39 and 41 have their spend typed as text (problem 6), so the TOTAL skipped them when it added up spend. Their fee cells are normal numbers, so the fee and the profit in the same row include both weeks. The row contradicts itself: its fee of $8,103.84 is 15% of $54,025.66, not of the $44,907.46 it shows as spend (that would be $6,736.12). The BRAND TOTAL has the right spend.',
+ ev:[['','INT TOTAL','Correct'],['Total Spend','!$44,907.46','$54,025.66'],['Left out','$4,667.65 + $4,450.55','$9,118.20'],['Management fee','$8,103.84','$8,103.84'],['Our profit','$1,302.84','$1,302.84']],
+ v:"The spend in the TOTAL row is wrong. The fee and profit next to it are right.",keep:["Every week row, with Weeks 39 and 41 read as numbers", "Recomputed total spend: $54,025.66", "The fee of $8,103.84 and the profit of $1,302.84 in the same row: they already include both weeks"],drop:["The INT TOTAL spend of $44,907.46"],rules:[3],
+ treat:'Same as every total: summed by the dashboard, never stored.'},
+{id:6,type:'format',sev:2,brands:['LU'],cells:['LU39','LU41'],title:'Lumera spend typed as text in Weeks 39 and 41',
+ where:'INT - Lumera weekly, Total Spend, Weeks 39 and 41.',
+ what:'The cells hold "$4,667.65" and "$4,450.55" as text, not numbers. Every column that divides by spend was left blank for those weeks. The BRAND sheet has the same amounts as proper numbers.',
+ ev:[['Week 39','INT','BRAND'],['Total Spend','!"$4,667.65" (text)','4,667.65'],['CPM','!blank','$32.46'],['CPA (new customers)','!blank','$50.19'],['#Week 41','INT','BRAND'],['Total Spend','!"$4,450.55" (text)','4,450.55'],['CPM','!blank','$32.86'],['CPA (new customers)','!blank','$52.36']],
+ v:"The amounts are right, but they are stored as text. Keep the number and throw away the text.",keep:["$4,667.65 and $4,450.55 as numbers, the same as the BRAND sheet", "The BRAND CPM and CPA new for those weeks"],drop:["The text cells as stored", "The blank CPM and CPA new cells in INT: recompute them"],rules:[3],
+ treat:'Imported values are parsed and validated: a money column that is not a number is rejected at entry, not left for the formulas to skip.'},
+{id:7,type:'mistake',sev:2,brands:['NW','LU','PK'],cells:['NWT','LUT','PKT'],title:'TOTAL rows average the weekly ratios',
+ where:'Every INT and BRAND weekly sheet, TOTAL row: CPM, CTR, both CPAs, AOV.',
+ what:'The TOTAL ratios are plain averages of the weekly ratios, so a small week counts as much as a big one. The right total is total ÷ total.',
+ ev:[['BRAND - Nordwell TOTAL','Sheet (average)','Σ ÷ Σ'],['CPM','!$24.30','$24.23'],['CPA (all orders)','!$28.43','$25.95'],['CPA (new customers)','!$35.95','$32.68'],['AOV','!$62.71','$62.59'],['#BRAND - Peak TOTAL','Sheet (average)','Σ ÷ Σ'],['CPA (new customers)','!$52.13','$52.08']],
+ v:"Every ratio in every TOTAL row is wrong. An average of weekly ratios is not the period ratio.",keep:["Σ spend ÷ Σ impressions, Σ spend ÷ Σ orders, and so on for every ratio", "Example: Nordwell CPA $25.95"],drop:["CPM, CTR, CPA, CPA new and AOV in all TOTAL rows, e.g. Nordwell CPA $28.43"],rules:[3],
+ treat:'Every period figure on the dashboard (month, quarter, since launch) is computed as Σ ÷ Σ.'},
+{id:8,type:'missing',sev:2,brands:['NW','LU','PK'],cells:['NW49','LU49','PK49'],title:'Week 49 holds only three days',
+ where:'Every weekly sheet, Week 49 (dated 30 Nov to 6 Dec).',
+ what:'The data runs to Wednesday 2 Dec, so Week 49 has Monday to Wednesday only. Its spend looks low, and Our costs look like a full week (Nordwell $394, Lumera $516, in the range of every other week), so profit turns negative for Nordwell (−$21.14) and Lumera (−$226.96).',
+ ev:[['Week 49','Spend so far','Our costs','Our profit'],['Nordwell','$2,485.72','$394.00','−$21.14'],['Lumera Skin','$1,926.93','$516.00','−$226.96'],['Peak & Pine','$3,143.98','$298.00','$173.60']],
+ v:"The three days are right. The week is not over, so no conclusion from it.",keep:["The rows for 30 Nov–2 Dec, as week to date", "Our costs as typed: $394, $516 and $298"],drop:["Week 49 as a full week in averages, comparisons and alerts", "The profit of −$21.14 and −$226.96 as a weekly loss: the week is 3 of 7 days"],rules:[1,2],
+ treat:'Label it "week to date, 3 of 7 days". Compare it with the first three days of earlier weeks, and keep it out of low-spend or negative-profit alerts until Sunday.'},
+{id:9,type:'missing',sev:1,brands:['NW','LU'],cells:range('NW',37,43).concat(range('LU',37,43)),stamp:false,title:'No daily rows before 26 Oct',
+ where:'Daily - Nordwell and Daily - Lumera start on 26 Oct (Week 44).',
+ what:'Weeks 37–43 exist only as typed weekly rows. They cannot be checked against daily data, and they have no campaign breakdown.',
+ ev:[['','Weeks','Daily rows'],['Nordwell','37–43','none'],['Lumera Skin','37–43','none'],['Nordwell','44–49','114 rows, 3 campaigns'],['Lumera Skin','44–49','76 rows, 2 campaigns']],
+ v:"There is nothing better in the file. The typed weekly values stand.",keep:["The typed weekly values for Weeks 37–43, as weekly totals"],drop:["Nothing is deleted. No daily rows or campaign splits are invented for these weeks."],rules:[2],
+ treat:'Show these weeks with a "typed weekly" source mark, and no campaign split.'},
+{id:10,type:'missing',sev:1,brands:['PK'],cells:range('PK',37,49),stamp:false,title:'Peak & Pine has no daily data at all',
+ where:'There is no Daily - Peak sheet.',
+ what:'Every Peak & Pine week exists only as a typed weekly row, so nothing can be checked against daily data and there is no campaign breakdown.',
+ ev:[['','Weeks','Daily rows'],['Peak & Pine','37–49','none']],
+ v:"The typed weekly values are the only truth for Peak & Pine.",keep:["The typed weekly values for all 13 weeks"],drop:["Nothing is deleted. Never create daily rows by dividing a week by 7."],rules:[2],
+ treat:'No daily or campaign views for this brand until a daily feed is connected.'},
+{id:11,type:'format',sev:1,brands:['PK'],cells:range('PK',37,49),stamp:false,title:'Peak & Pine dates typed as text',
+ where:'INT and BRAND - Peak weekly, Start Date and End Date.',
+ what:'The other sheets store real dates. Peak & Pine\'s are text in MM/DD/YYYY, so they sort and join as text. All 13 parse to the right Mondays and Sundays for their week numbers.',
+ ev:[['Week 49','Stored','Read as'],['Start Date','!"11/30/2026" (text)','2026-11-30'],['End Date','!"12/06/2026" (text)','2026-12-06']],
+ v:"The dates are right. Only the format is wrong.",keep:["The parsed dates: 11/30/2026 becomes 2026-11-30"],drop:["The text form of the dates", "The typed week labels: they are generated from the dates"],rules:[2],
+ treat:'Dates are stored as dates. Week labels are generated from them, not typed.'},
+{id:12,type:'note',sev:3,brands:['PK'],cells:['PK48','PK49'],title:'Peak & Pine is spending on credit',
+ where:'INT and BRAND - Peak weekly, Brand Balance, Weeks 48–49. Brands sheet, internal notes.',
+ what:'The balance went negative in Week 48 and is −$4,477.00 after Week 49. A top-up was requested on 12 Nov with no answer, and the budget was still raised. The Brands note says not to tell the brand about spending on credit, but the BRAND sheet already shows the negative balance.',
+ ev:[['','Balance','Recomputed'],['Week 47','$6,960.97','$6,960.97'],['Week 48','−$861.42','−$861.42'],['Week 49','−$4,477.00','−$4,476.99']],
+ v:"The numbers are right. Whether to keep spending on credit is a business decision, not a data fix.",keep:["The recomputed balance: −$4,476.99", "Showing the negative balance to admin and to the brand"],drop:["The stored −$4,477.00: it is replaced by the recomputed value, because the 1-cent gap comes from rounding", "Any option of hiding the balance from the brand report"],rules:[3,4],
+ treat:'Admin: a top alert, "balance negative, top-up requested 12 Nov, unanswered". Brand view: the real balance. Hiding it would make the brand\'s report false, which is a decision for management, not for the dashboard.'},
+{id:13,type:'note',sev:1,brands:['NW','LU'],cells:['NW46','NW49','LU46','LU48'],title:'Meta Purchases and Orders are different counts',
+ where:'Every sheet with both columns.',
+ what:'Meta Purchases is what Meta\'s pixel credits to the ads; Orders is what the store recorded. Meta is usually a little higher, but 5 daily rows show more orders than Meta purchases (11, 13 and 30 Nov for Nordwell; 13 and 28 Nov for Lumera). Neither is a mistake.',
+ ev:[['Example','Meta Purchases','Orders'],['Nordwell, Week 48','239','216'],['Nordwell, 30 Nov, UGC','22','23'],['Lumera, 28 Nov, Broad','7','8']],
+ v:"Orders are the truth for money metrics. Meta Purchases are a different measure, not a typo.",keep:["Orders from the store, for CPA, CPA new, AOV and revenue", "Meta Purchases as a separate, labelled column"],drop:["Meta Purchases as a stand-in for orders in any formula", "Nothing is deleted: the gaps are normal attribution differences"],rules:[1],
+ treat:'Show both, labelled by source. Alert when the gap between them jumps, since that is how a broken checkout like Lumera\'s shows up.'},
+{id:14,type:'missing',sev:1,brands:['NW','LU','PK'],cells:[],title:'Blank top-ups mean no payment',
+ where:'Every weekly sheet, Top-up received.',
+ what:'Most weeks have an empty Top-up cell. The balance math confirms every blank means no payment that week, not a forgotten entry.',
+ ev:[['','Weeks with a top-up','Blank weeks'],['Nordwell','37, 40, 43, 46','9'],['Lumera Skin','37, 41, 44, 47','9'],['Peak & Pine','37, 40, 43, 45','9']],
+ v:"A blank top-up means $0. The balance proves it.",keep:["The top-up payments in the 4 weeks per brand", "Blank = $0"],drop:["Nothing is deleted. Never fill blanks with copies or estimates."],rules:[4],
+ treat:'Top-ups are kept as a payments list with dates. Weeks without a payment simply have none.'}];
+const mk=c=>({NW:0,LU:1,PK:2})[c];
+let fB='all',fT='all',cur=1;
+const cnt=t=>I.filter(i=>t==='all'||i.type===t).length;
+document.getElementById('counts').innerHTML=[['all','problems'],['mistake','mistakes'],['missing','missing entries'],['format','format errors'],['note','need a decision']].map(([t,l])=>`<div><b>${cnt(t)}</b>${l}</div>`).join('');
+const src=(b,w)=>b==='PK'||w<44?'t':'d';
+function grid(){const sel=I.find(i=>i.id===cur);let h='<div></div>'+W.map(w=>`<div class="h">Wk ${w}</div>`).join('')+'<div class="h">TOTAL</div>';
+ BK.forEach((b,bi)=>{h+=`<div class="bn">${esc(BR[bi])}</div>`;[...W,'T'].forEach(w=>{const id=b+w,st=I.filter(i=>i.stamp!==false&&i.cells.includes(id));
+  h+=`<div class="cell ${w==='T'?'tot':src(b,w)}${w===49?' p':''}${sel.cells.includes(id)?' hit':''}" title="${esc(BR[bi])} ${w==='T'?'TOTAL':'Week '+w}">${st.map(i=>`<button type="button" class="stamp ${i.type}${i.id===cur?' on':''}" data-id="${i.id}" aria-label="Problem ${i.id}: ${esc(i.title)}">${i.id}</button>`).join('')}</div>`})});
+ document.getElementById('grid').innerHTML=h}
+const fb=document.getElementById('fb'),ft=document.getElementById('ft');
+fb.innerHTML=[['all','All brands'],...BK.map((k,i)=>[k,BR[i]])].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===fB}">${esc(l)}</button>`).join('');
+ft.innerHTML=[['all','All types'],...Object.entries(TY)].map(([k,l])=>`<button type="button" data-v="${k}" aria-pressed="${k===fT}">${esc(l)}</button>`).join('');
+function list(){const L=I.filter(i=>(fB==='all'||i.brands.includes(fB))&&(fT==='all'||i.type===fT)).sort((a,b)=>b.sev-a.sev||a.id-b.id);
+ if(L.length&&!L.some(i=>i.id===cur))cur=L[0].id;
+ document.getElementById('ul').innerHTML=L.length?L.map(i=>`<li><button type="button" data-id="${i.id}" aria-current="${i.id===cur}"><span class="stamp ${i.type}" aria-hidden="true" style="display:inline-grid;place-items:center">${i.id}</span><span><b>${esc(i.title)}</b><span class="m">${esc(TY[i.type])} · ${i.brands.map(b=>BR[mk(b)]).map(esc).join(', ')}</span></span></button></li>`).join(''):'<li class="mute" style="padding:12px">No problems match these filters.</li>'}
+function detail(){const i=I.find(x=>x.id===cur);
+ const ev='<div class="scroll"><table class="ev">'+i.ev.map((r,ri)=>`<tr>${r.map((c,ci)=>{const head=ri===0||String(r[0]).startsWith('#'),bad=String(c).startsWith('!'),v=String(c).replace(/^[!#]/,'');
+  return head?`<th>${esc(v)}</th>`:`<td class="${bad?'x':ci===r.length-1&&r.some(x=>String(x).startsWith('!'))?'y':''}">${esc(v)}</td>`}).join('')}</tr>`).join('')+'</table></div>';
+ document.getElementById('det').innerHTML=`<span class="chip ${i.type}">${esc(TY[i.type])}</span><span class="sev">${esc(SEV[i.sev])}</span><h2>${i.id}. ${esc(i.title)}</h2><p class="small mute">${esc(i.where)}</p><p>${esc(i.what)}</p><h3>Evidence</h3>${ev}<h3>Verdict</h3><div class="truth"><p class="vd">${esc(i.v)}</p><div class="kd"><div class="k"><b>Keep</b><ul>${i.keep.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="d"><b>Discard</b><ul>${i.drop.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div><div class="rref">${i.rules.map(r=>'Rule '+r).join(', ')}</div></div><h3>How the dashboard treats it</h3><div class="treat"><p>${esc(i.treat)}</p></div>`}
+function all(){list();grid();detail()}
+const pick=id=>{cur=+id;all()};
+document.getElementById('grid').addEventListener('click',e=>{const s=e.target.closest('.stamp');if(!s)return;fB='all';fT='all';[fb,ft].forEach(x=>x.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='all')));pick(s.dataset.id);document.getElementById('det').scrollIntoView({behavior:'smooth',block:'nearest'})});
+document.getElementById('ul').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.id)});
+fb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fB=b.dataset.v;fb.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));all()});
+ft.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fT=b.dataset.v;ft.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));all()});
+all();
+}
+</script>
+</body>
+</html>

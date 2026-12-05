@@ -3,7 +3,7 @@ import re
 from hmac import compare_digest, digest
 from pathlib import Path
 
-from flask import Flask, abort, redirect, render_template, request, send_file, session, url_for
+from flask import Flask, abort, redirect, render_template, request, send_file, send_from_directory, session, url_for
 from markdown_it import MarkdownIt
 from markupsafe import Markup
 
@@ -26,6 +26,7 @@ FILES = {
 }
 PUBLIC_ROUTES = {"health", "access", "static"}
 MARKDOWN = MarkdownIt("commonmark", {"html": False}).enable("table")
+CHAT_ITEM = re.compile(r"^@(chat|me|ai|html)\b\s*(.*)$")
 
 
 @app.before_request
@@ -42,10 +43,18 @@ def review_headers(response):
     response.headers["Referrer-Policy"] = "no-referrer"
     response.headers["X-Robots-Tag"] = "noindex, nofollow"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; object-src 'none'; base-uri 'none'; "
-        "frame-ancestors 'self'; form-action 'none'"
-    )
+    if request.endpoint == "conversation_artifact":
+        response.headers["Content-Security-Policy"] = (
+            "sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; "
+            "style-src 'unsafe-inline' https://fonts.googleapis.com; "
+            "font-src https://fonts.gstatic.com; img-src data:; "
+            "frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+        )
+    else:
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; object-src 'none'; base-uri 'none'; "
+            "frame-ancestors 'self'; form-action 'none'"
+        )
     return response
 
 
@@ -84,13 +93,44 @@ def findings():
 def conversations():
     raw = (ROOT / FILES["conversations"][0]).read_text(encoding="utf-8")
     transcript = raw.removeprefix("````ai-chat\n").removesuffix("````\n")
-    groups = re.split(r"(?m)^@chat (.+)\n", transcript)
-    chats = []
-    for title, content in zip(groups[1::2], groups[2::2]):
-        content = re.sub(r"(?m)^@me$", "**Nadav**", content)
-        content = re.sub(r"(?m)^@ai$", "**AI**", content)
-        chats.append((title, Markup(MARKDOWN.render(content))))
-    return render_template("review.html", page="conversations", chats=chats)
+    items = []
+    for line in transcript.splitlines():
+        match = CHAT_ITEM.match(line)
+        if match:
+            kind, value = match.groups()
+            items.append((kind, [part.strip() for part in value.split("|")], []))
+        elif items:
+            items[-1][2].append(line)
+
+    chat = []
+    tool = "AI"
+    for kind, args, lines in items:
+        if kind == "chat":
+            title, tool, *_ = args + ["AI"]
+            tool = tool or "AI"
+            chat.append({"title": title, "tool": tool})
+            continue
+        text = "\n".join(lines).strip()
+        item = {
+            "author": "Me" if kind == "me" else tool,
+            "is_me": kind == "me",
+            "raw": text,
+            "body": Markup(MARKDOWN.render(text)) if text else "",
+        }
+        if kind == "html":
+            name, title, height, *_ = args + ["", "", ""]
+            item["artifact"] = name
+            item["caption"] = title or name
+            item["height"] = int(height) if height.isdecimal() else 4000
+        chat.append(item)
+    return render_template("review.html", page="conversations", chat=chat)
+
+
+@app.get("/conversation-artifacts/<name>")
+def conversation_artifact(name):
+    if not name.endswith(".html"):
+        abort(404)
+    return send_from_directory(ROOT / "conversation-artifacts", name, mimetype="text/html")
 
 
 @app.get("/files/<kind>")
