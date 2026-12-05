@@ -35,14 +35,14 @@
           <a class="button" href="https://ai-builder-assignment-demo.onrender.com/">Open the live dashboard</a>
         </section>
         <div class="grid">
-          <a class="card" href="{{ url_for('watch') }}"><h2>Screen recording</h2><p>4:33 · English walkthrough</p></a>
+          <a class="card" href="{{ url_for('watch') }}"><h2>Screen recording</h2><p>5:47 · English walkthrough</p></a>
           <a class="card" href="{{ url_for('findings') }}"><h2>Data findings</h2><p>One-page audit and next steps</p></a>
           <a class="card" href="{{ url_for('conversations') }}"><h2>AI conversations</h2><p>Complete project conversation log</p></a>
         </div>
       {% elif page == 'recording' %}
         <section class="content">
           <h1>Screen recording</h1>
-          <p>4:33 · English walkthrough</p>
+          <p>5:47 · English walkthrough</p>
           <video controls playsinline preload="metadata" src="{{ url_for('material', kind='video') }}"></video>
           <a class="button secondary" href="{{ url_for('material', kind='video', download=1) }}">Download MP4</a>
         </section>

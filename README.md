@@ -6,7 +6,7 @@ The dashboard replaces weekly Meta Ads spreadsheets with an agency overview and 
 
 ## Review materials
 
-1. [Screen recording](walkthrough.md) · 4:33, in English
+1. [Screen recording](walkthrough.md) · 5:47, in English
 2. [Data findings and next steps](data-findings.pdf) · one page
 3. [AI conversations](ai-conversations.md) · complete Obsidian conversation note and embedded HTML files
 
