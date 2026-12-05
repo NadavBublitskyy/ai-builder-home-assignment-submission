@@ -8,6 +8,6 @@ The dashboard replaces weekly Meta Ads spreadsheets with an agency overview and 
 
 1. [Screen recording](walkthrough.md) · 4:33, in English
 2. [Data findings and next steps](data-findings.pdf) · one page
-3. [AI conversations](ai-conversations.md) · project exchanges in chronological order
+3. [AI conversations](ai-conversations.md) · complete original conversation note
 
 The hosted demo uses a shared sample dataset. Production use would require sign-in and brand-level access enforced by the server.

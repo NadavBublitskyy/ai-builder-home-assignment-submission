@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Builder Home Assignment</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='review.css') }}">
+  {% if page == 'access' %}<script src="{{ url_for('static', filename='access.js') }}" defer></script>{% endif %}
+</head>
+<body>
+  <main class="shell">
+    {% if page == 'access' %}
+      <section class="access">
+        <h1>Submission access</h1>
+        <p id="access-status" role="status">Open the complete reviewer link to see the submission.</p>
+      </section>
+    {% else %}
+      <header>
+        <a class="identity" href="{{ url_for('index') }}">Nadav Bublitsky</a>
+        <nav aria-label="Submission">
+          <a href="{{ url_for('watch') }}" {% if page == 'recording' %}aria-current="page"{% endif %}>Recording</a>
+          <a href="{{ url_for('findings') }}" {% if page == 'findings' %}aria-current="page"{% endif %}>Data findings</a>
+          <a href="{{ url_for('conversations') }}" {% if page == 'conversations' %}aria-current="page"{% endif %}>AI conversations</a>
+        </nav>
+      </header>
+      {% if page == 'home' %}
+        <section class="hero">
+          <p class="eyebrow">AI Builder home assignment</p>
+          <h1>Meta Ads Reporting</h1>
+          <p>A dashboard for agency teams and brands to review campaign performance, customer acquisition costs, and budget.</p>
+          <a class="button" href="https://ai-builder-assignment-demo.onrender.com/">Open the live dashboard</a>
+        </section>
+        <div class="grid">
+          <a class="card" href="{{ url_for('watch') }}"><h2>Screen recording</h2><p>4:33 · English walkthrough</p></a>
+          <a class="card" href="{{ url_for('findings') }}"><h2>Data findings</h2><p>One-page audit and next steps</p></a>
+          <a class="card" href="{{ url_for('conversations') }}"><h2>AI conversations</h2><p>Complete project conversation log</p></a>
+        </div>
+      {% elif page == 'recording' %}
+        <section class="content">
+          <h1>Screen recording</h1>
+          <p>4:33 · English walkthrough</p>
+          <video controls playsinline preload="metadata" src="{{ url_for('material', kind='video') }}"></video>
+          <a class="button secondary" href="{{ url_for('material', kind='video', download=1) }}">Download MP4</a>
+        </section>
+      {% elif page == 'findings' %}
+        <section class="content">
+          <h1>Data findings</h1>
+          <p>What I found, how I handled it, and what I would build next.</p>
+          <a class="button" href="{{ url_for('material', kind='findings') }}">Open the PDF</a>
+          <a class="button secondary" href="{{ url_for('material', kind='findings', download=1) }}">Download PDF</a>
+          <iframe class="document" title="One-page reporting data audit" src="{{ url_for('material', kind='findings') }}"></iframe>
+        </section>
+      {% elif page == 'conversations' %}
+        <section class="content">
+          <h1>AI conversations</h1>
+          <p>The complete original note.</p>
+          <a class="button secondary" href="{{ url_for('material', kind='conversations') }}">Download original note</a>
+          <div class="chats">
+            {% for title, body in chats %}
+              <details><summary>{{ title }}</summary><div class="chat-body">{{ body }}</div></details>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+    {% endif %}
+  </main>
+</body>
+</html>
